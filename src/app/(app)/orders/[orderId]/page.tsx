@@ -1,0 +1,93 @@
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Order } from '@/lib/types';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
+import Image from 'next/image';
+import TrackingSummary from './tracking-summary';
+
+async function getOrder(orderId: string): Promise<Order | null> {
+  const docRef = doc(db, 'orders', orderId);
+  const docSnap = await getDoc(docRef);
+
+  if (docSnap.exists()) {
+    const data = docSnap.data();
+    // Firestore Timestamps need to be converted for Server Components
+    return {
+      id: docSnap.id,
+      ...data,
+      createdAt: data.createdAt.toDate(),
+    } as any;
+  }
+  return null;
+}
+
+export default async function OrderDetailsPage({ params }: { params: { orderId: string } }) {
+  const order = await getOrder(params.orderId);
+
+  if (!order) {
+    return <div>Order not found.</div>;
+  }
+
+  return (
+    <div className="container mx-auto py-8">
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold">Order Details</h1>
+        <p className="text-muted-foreground">Order #{order.id}</p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Order Summary</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex justify-between items-center mb-4">
+                <div>
+                  <p><strong>Order Date:</strong> {order.createdAt.toLocaleDateString()}</p>
+                  <p><strong>Total:</strong> ${order.total.toFixed(2)}</p>
+                </div>
+                <Badge variant={order.status === 'Delivered' ? 'default' : 'secondary'}>{order.status}</Badge>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader>
+              <CardTitle>Items Ordered</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {order.items.map((item, index) => (
+                <div key={item.id}>
+                  <div className="flex items-start py-4">
+                    <Image src={item.imageUrl} alt={item.name} width={64} height={64} className="rounded-md" data-ai-hint={item.imageHint} />
+                    <div className="ml-4 flex-grow">
+                      <p className="font-semibold">{item.name}</p>
+                      <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
+                    </div>
+                    <p className="font-medium">${(item.price * item.quantity).toFixed(2)}</p>
+                  </div>
+                  {index < order.items.length - 1 && <Separator />}
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+
+        <div>
+          <Card>
+            <CardHeader>
+              <CardTitle>Tracking Information</CardTitle>
+              <CardDescription>Tracking ID: {order.trackingId}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <TrackingSummary />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

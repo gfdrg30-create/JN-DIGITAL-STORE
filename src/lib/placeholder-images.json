@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "vitamins",
+      "description": "Bottle of multivitamins",
+      "imageUrl": "https://images.unsplash.com/photo-1640958898466-b4dd00872fc8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx2aXRhbWlucyUyMHBpbGxzfGVufDB8fHx8MTc2MjYxOTQ0MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vitamins pills"
+    },
+    {
+      "id": "painkillers",
+      "description": "Pack of painkillers",
+      "imageUrl": "https://images.unsplash.com/photo-1609298319714-4032e1717e34?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwaWxscyUyMG1lZGljaW5lfGVufDB8fHx8MTc2MjU5MTEyNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pills medicine"
+    },
+    {
+      "id": "first-aid-kit",
+      "description": "Red first-aid kit",
+      "imageUrl": "https://images.unsplash.com/photo-1563884820537-73eaf897af86?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxmaXJzdC1haWQlMjBraXR8ZW58MHx8fHwxNzYyNjExMDk2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "first-aid kit"
+    },
+    {
+      "id": "cough-syrup",
+      "description": "Bottle of cough syrup",
+      "imageUrl": "https://images.unsplash.com/photo-1700104494950-b2ca510a3dd6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzeXJ1cCUyMG1lZGljaW5lfGVufDB8fHx8MTc2MjYxOTQ0MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "syrup medicine"
+    },
+    {
+      "id": "bandages",
+      "description": "Box of adhesive bandages",
+      "imageUrl": "https://images.unsplash.com/photo-1698376621004-70ce754157d1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxiYW5kYWdlcyUyMGJveHxlbnwwfHx8fDE3NjI2MDIzMDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bandages box"
+    },
+    {
+      "id": "thermometer",
+      "description": "Digital thermometer",
+      "imageUrl": "https://images.unsplash.com/photo-1584530007341-7ccbb2778bad?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkaWdpdGFsJTIwdGhlcm1vbWV0ZXJ8ZW58MHx8fHwxNzYyNjE5NDQwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "digital thermometer"
+    },
+    {
+      "id": "hand-sanitizer",
+      "description": "Bottle of hand sanitizer",
+      "imageUrl": "https://images.unsplash.com/photo-1596263373793-6de9aa1b6a53?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8aGFuZCUyMHNhbml0aXplcnxlbnwwfHx8fDE3NjI2MTk0NDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hand sanitizer"
+    },
+    {
+      "id": "face-masks",
+      "description": "Box of surgical face masks",
+      "imageUrl": "https://images.unsplash.com/photo-1608057741197-76c65b2a6181?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZmFjZSUyMG1hc2tzfGVufDB8fHx8MTc2MjYxOTQ0MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "face masks"
+    }
+  ]
 }
