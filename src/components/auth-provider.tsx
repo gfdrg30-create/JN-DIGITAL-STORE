@@ -1,8 +1,9 @@
+
 'use client';
 import { ReactNode, useEffect, useState, useCallback } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut as firebaseSignOut, User as FirebaseUser } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp, getDoc } from 'firebase/firestore';
-import { auth, db, googleProvider } from '@/lib/firebase';
+import { auth, db, googleProvider } from '@/firebase';
 import { AuthContext } from '@/lib/hooks/use-auth';
 import type { User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';

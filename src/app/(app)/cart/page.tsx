@@ -10,7 +10,7 @@ import Link from 'next/link';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/lib/hooks/use-auth';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -20,6 +20,7 @@ export default function CartPage() {
   const { toast } = useToast();
   const router = useRouter();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const db = useFirestore();
 
   const handleCheckout = async () => {
     if (!user) {

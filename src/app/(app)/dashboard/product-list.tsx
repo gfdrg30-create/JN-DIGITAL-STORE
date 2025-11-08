@@ -1,7 +1,7 @@
 'use client';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
-import { db } from '@/lib/firebase';
+import { useFirestore } from '@/firebase';
 import { Product, Category } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,6 +21,7 @@ const categories: Category[] = [
 export default function ProductList() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const db = useFirestore();
 
   useEffect(() => {
     const q = query(collection(db, 'products'), orderBy('name'));
@@ -37,7 +38,7 @@ export default function ProductList() {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [db]);
   
   const productsByCategory = (categoryId: string) => {
       return products.filter(p => p.category === categoryId);

@@ -16,7 +16,7 @@ import { useEffect, useState } from 'react';
 import { Product } from '@/lib/types';
 import { useToast } from '@/components/ui/use-toast';
 import { doc, setDoc, addDoc, collection } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { useFirestore } from '@/firebase';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 interface ProductDialogProps {
@@ -42,6 +42,7 @@ export function ProductDialog({ open, onOpenChange, product }: ProductDialogProp
   const [image, setImage] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
+  const db = useFirestore();
 
   useEffect(() => {
     if (product) {

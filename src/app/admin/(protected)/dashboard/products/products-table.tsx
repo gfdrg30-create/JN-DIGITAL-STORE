@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { collection, onSnapshot, query, orderBy, doc, deleteDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { useFirestore } from '@/firebase';
 import { Product } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,7 @@ export function ProductsTable({ onEdit }: ProductsTableProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const db = useFirestore();
 
   useEffect(() => {
     const q = query(collection(db, 'products'), orderBy('name'));
@@ -43,7 +44,7 @@ export function ProductsTable({ onEdit }: ProductsTableProps) {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [db]);
 
   const handleDelete = async (productId: string) => {
     try {

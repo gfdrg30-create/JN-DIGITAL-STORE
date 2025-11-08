@@ -5,6 +5,7 @@ import { AuthProvider } from '@/components/auth-provider';
 import { Toaster } from '@/components/ui/toaster';
 import { CartProvider } from '@/lib/hooks/use-cart';
 import { AdminAuthProvider } from '@/components/admin-auth-provider';
+import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'JN E-Store',
@@ -27,11 +28,13 @@ export default function RootLayout({
         />
       </head>
       <body className={cn('font-body antialiased min-h-screen bg-background')}>
-        <AuthProvider>
-          <AdminAuthProvider>
-            <CartProvider>{children}</CartProvider>
-          </AdminAuthProvider>
-        </AuthProvider>
+        <FirebaseClientProvider>
+          <AuthProvider>
+            <AdminAuthProvider>
+              <CartProvider>{children}</CartProvider>
+            </AdminAuthProvider>
+          </AuthProvider>
+        </FirebaseClientProvider>
         <Toaster />
       </body>
     </html>

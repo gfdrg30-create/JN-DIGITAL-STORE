@@ -1,5 +1,5 @@
 import { doc, getDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { initializeFirebase } from '@/firebase';
 import { Order } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -8,6 +8,7 @@ import Image from 'next/image';
 import TrackingSummary from './tracking-summary';
 
 async function getOrder(orderId: string): Promise<Order | null> {
+  const { firestore: db } = initializeFirebase();
   const docRef = doc(db, 'orders', orderId);
   const docSnap = await getDoc(docRef);
 
