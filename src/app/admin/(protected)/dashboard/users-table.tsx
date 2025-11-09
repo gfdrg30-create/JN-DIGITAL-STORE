@@ -84,7 +84,7 @@ export function UsersTable() {
       </TableHeader>
       <TableBody>
         {users.map((user) => (
-          <TableRow key={user.uid}>
+          <TableRow key={user.id}>
             <TableCell>
               <div className="flex items-center gap-3">
                 <Avatar>
