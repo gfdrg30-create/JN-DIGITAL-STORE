@@ -44,17 +44,21 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         return false;
       }
 
-      setIsAdmin(true);
-      sessionStorage.setItem(SESSION_STORAGE_KEY, 'true');
-      toast({ title: 'Admin login successful', description: 'Welcome, admin!' });
-
       const adminUserRef = doc(db, 'admin_users', user.uid);
       const adminUserData = {
         username: ADMIN_ID,
         uid: user.uid
       };
       
-      setDoc(adminUserRef, adminUserData).catch(error => {
+      try {
+        await setDoc(adminUserRef, adminUserData);
+        
+        setIsAdmin(true);
+        sessionStorage.setItem(SESSION_STORAGE_KEY, 'true');
+        toast({ title: 'Admin login successful', description: 'Welcome, admin!' });
+
+        return true;
+      } catch (error) {
          errorEmitter.emit(
           'permission-error',
           new FirestorePermissionError({
@@ -63,9 +67,9 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
             requestResourceData: adminUserData,
           })
         );
-      });
-
-      return true;
+        toast({ title: 'Admin permission error', description: 'Could not set admin privileges in the database.', variant: 'destructive' });
+        return false;
+      }
     }
     toast({ title: 'Admin login failed', description: 'Invalid credentials.', variant: 'destructive' });
     return false;
