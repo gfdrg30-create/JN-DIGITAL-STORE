@@ -11,8 +11,9 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    // UPDATED: Check for custom claim `isAdmin` on the auth token.
     function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/admin_users/$(request.auth.uid));
+      return isSignedIn() && request.auth.token.isAdmin == true;
     }
 
     match /users/{userId} {
@@ -41,9 +42,11 @@ service cloud.firestore {
       allow read, write: if isOwner(userId) || isAdmin();
     }
     
+    // This collection is no longer used for isAdmin checks, 
+    // but the rule is kept to allow admins to manage it if needed.
     match /admin_users/{adminUserId} {
-      allow read, create: if isOwner(adminUserId);
-      allow list, update, delete: if isAdmin();
+      allow read, write: if isAdmin();
+      allow list: if isAdmin();
     }
   }
 }

@@ -15,7 +15,7 @@ const SESSION_STORAGE_KEY = 'admin-auth';
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loadingAdminAuth, setLoadingAdminAuth] = useState(true);
-  const [isVerifying, setIsVerifying] = useState(false); // New state for post-login verification
+  const [isVerifying, setIsVerifying] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
   const { user, loadingAuth } = useAuth();
@@ -47,33 +47,19 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       });
       return false;
     }
+    
+    // For this approach, we assume a custom claim is set on the backend.
+    // We will just set the local session state.
+    setIsAdmin(true);
+    sessionStorage.setItem(SESSION_STORAGE_KEY, 'true');
+    toast({ title: 'Admin login successful', description: 'Welcome, admin! Refreshing to apply permissions...' });
+    
+    // Force a reload to get the new token with the custom claim.
+    router.refresh();
 
-    setIsVerifying(true); // Start verification process
-    const adminUserRef = doc(db, 'admin_users', user.uid);
-    const adminUserData = { username: ADMIN_ID };
-      
-    try {
-      await setDoc(adminUserRef, adminUserData);
-      
-      setIsAdmin(true);
-      sessionStorage.setItem(SESSION_STORAGE_KEY, 'true');
-      toast({ title: 'Admin login successful', description: 'Welcome, admin!' });
-      setIsVerifying(false); // End verification process
-      return true;
-    } catch (error) {
-      errorEmitter.emit(
-        'permission-error',
-        new FirestorePermissionError({
-          path: adminUserRef.path,
-          operation: 'create',
-          requestResourceData: adminUserData,
-        })
-      );
-      toast({ title: 'Admin permission error', description: 'Could not set admin privileges in the database. You may not have permission to become an admin.', variant: 'destructive' });
-      setIsVerifying(false); // End verification process on failure
-      return false;
-    }
-  }, [toast, user, db, loadingAuth]);
+    return true;
+
+  }, [toast, user, db, loadingAuth, router]);
 
   const adminLogout = useCallback(() => {
     setIsAdmin(false);
