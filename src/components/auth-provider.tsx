@@ -23,11 +23,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(firebaseUser);
         if (db) {
             const userRef = doc(db, 'users', firebaseUser.uid);
+            // Always update lastSeen on auth state change for an existing user
+            await setDoc(userRef, { lastSeen: serverTimestamp() }, { merge: true });
             const userSnap = await getDoc(userRef);
+
             if (userSnap.exists()) {
                 setUserData(userSnap.data() as User);
-            } else {
-                // This case is for first time sign-in, handled in signInWithGoogle
             }
         }
       } else {
@@ -60,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUserData(newUser);
       } else {
          await setDoc(userRef, { lastSeen: serverTimestamp() }, { merge: true });
+         setUserData(userSnap.data() as User);
       }
 
       toast({
