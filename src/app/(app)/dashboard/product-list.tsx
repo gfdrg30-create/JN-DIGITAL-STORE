@@ -110,11 +110,11 @@ export default function ProductList() {
 
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-      <TabsList>
+      <TabsList className="flex flex-wrap h-auto">
         {displayCategories.map(category => {
             const Icon = categoryIcons[category.icon];
             return (
-                <TabsTrigger key={category.id} value={category.id}>
+                <TabsTrigger key={category.id} value={category.id} className="flex-shrink-0">
                     {Icon && <Icon className="mr-2 h-4 w-4" />}
                     {category.name}
                 </TabsTrigger>

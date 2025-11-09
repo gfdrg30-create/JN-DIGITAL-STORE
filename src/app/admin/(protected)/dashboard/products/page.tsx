@@ -23,14 +23,14 @@ export default function AdminProductsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
             <h1 className="text-3xl font-bold tracking-tight">Product Management</h1>
             <p className="text-muted-foreground">
             Add, edit, and delete products in the store.
             </p>
         </div>
-        <Button onClick={handleAddProduct}>
+        <Button onClick={handleAddProduct} className="w-full sm:w-auto">
           <PlusCircle className="mr-2 h-4 w-4" />
           Add Product
         </Button>
