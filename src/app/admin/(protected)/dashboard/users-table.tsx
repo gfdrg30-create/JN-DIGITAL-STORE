@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, FirestoreError } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { User } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -9,6 +9,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Users as UsersIcon } from 'lucide-react';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export function UsersTable() {
   const [users, setUsers] = useState<User[]>([]);
@@ -29,8 +31,13 @@ export function UsersTable() {
       });
       setUsers(usersData);
       setLoading(false);
-    }, (error) => {
-      console.error("Error fetching users: ", error);
+    }, (error: FirestoreError) => {
+      const contextualError = new FirestorePermissionError({
+        path: 'users',
+        operation: 'list',
+      });
+      errorEmitter.emit('permission-error', contextualError);
+      console.error("Error fetching users: ", contextualError); // Keep original console for now, but emitter is key
       setLoading(false);
     });
 
