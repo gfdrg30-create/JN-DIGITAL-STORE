@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { CreditCard, ShoppingCart, Trash2 } from 'lucide-react';
+import { ShoppingCart, Trash2, Truck } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth, useFirestore } from '@/firebase';
@@ -53,7 +53,8 @@ export default function CartPage() {
       total: cartTotal,
       status: 'Processing',
       createdAt: serverTimestamp() as any, // Cast to any to satisfy type while using server value
-      trackingId: `JN${Date.now()}`
+      trackingId: `JN${Date.now()}`,
+      paymentMethod: 'Cash on Delivery',
     };
 
     const collectionRef = collection(db, 'users', user.uid, 'orders');
@@ -152,8 +153,8 @@ export default function CartPage() {
               </CardContent>
               <CardFooter>
                 <Button className="w-full" onClick={handleCheckout} disabled={isCheckingOut}>
-                  <CreditCard className="mr-2 h-4 w-4" />
-                  {isCheckingOut ? 'Processing...' : 'Proceed to Checkout'}
+                  <Truck className="mr-2 h-4 w-4" />
+                  {isCheckingOut ? 'Placing Order...' : 'Place Order (Cash on Delivery)'}
                 </Button>
               </CardFooter>
             </Card>

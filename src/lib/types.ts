@@ -38,4 +38,5 @@ export interface Order {
   createdAt: Timestamp;
   trackingId?: string;
   shippingAddress?: string;
+  paymentMethod?: 'Cash on Delivery';
 }
