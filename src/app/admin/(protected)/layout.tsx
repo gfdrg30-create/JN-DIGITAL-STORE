@@ -11,7 +11,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { isAdmin, loadingAdminAuth, adminLogout } = useAdminAuth();
+  const { isAdmin, loadingAdminAuth, isVerifying, adminLogout } = useAdminAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [isClient, setIsClient] = useState(false);
@@ -21,15 +21,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, []);
 
   useEffect(() => {
-    if (!loadingAdminAuth && !isAdmin) {
+    if (!loadingAdminAuth && !isAdmin && !isVerifying) {
       router.replace('/admin/login');
     }
-  }, [isAdmin, loadingAdminAuth, router]);
+  }, [isAdmin, loadingAdminAuth, isVerifying, router]);
 
-  if (loadingAdminAuth || !isAdmin) {
+  if (loadingAdminAuth || isVerifying || !isAdmin) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <Dna className="h-12 w-12 animate-spin text-primary" />
+        <div className="flex flex-col items-center gap-2">
+            <Dna className="h-12 w-12 animate-spin text-primary" />
+            <p className="text-muted-foreground">{isVerifying ? "Verifying admin permissions..." : "Loading..."}</p>
+        </div>
       </div>
     );
   }

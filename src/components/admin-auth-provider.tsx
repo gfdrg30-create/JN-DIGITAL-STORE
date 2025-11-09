@@ -1,4 +1,3 @@
-
 'use client';
 import { ReactNode, useEffect, useState, useCallback } from 'react';
 import { AdminAuthContext } from '@/lib/hooks/use-admin-auth';
@@ -16,6 +15,7 @@ const SESSION_STORAGE_KEY = 'admin-auth';
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loadingAdminAuth, setLoadingAdminAuth] = useState(true);
+  const [isVerifying, setIsVerifying] = useState(false); // New state for post-login verification
   const { toast } = useToast();
   const router = useRouter();
   const { user, loadingAuth } = useAuth();
@@ -35,46 +35,43 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
   const adminLogin = useCallback(async (id: string, pass: string): Promise<boolean> => {
     if (id !== ADMIN_ID || pass !== ADMIN_PASS) {
-        toast({ title: 'Admin login failed', description: 'Invalid credentials.', variant: 'destructive' });
-        return false;
+      toast({ title: 'Admin login failed', description: 'Invalid credentials.', variant: 'destructive' });
+      return false;
     }
     
-    // Wait until main auth is done loading and we have a user and db instance
     if (loadingAuth || !user || !db) {
-        toast({
-          title: 'Authentication Error',
-          description: 'User data is not yet available. Please try again in a moment.',
-          variant: 'destructive',
-        });
-        return false;
+      toast({
+        title: 'Authentication Error',
+        description: 'User data is not yet available. Please sign in with Google first and try again.',
+        variant: 'destructive',
+      });
+      return false;
     }
 
+    setIsVerifying(true); // Start verification process
     const adminUserRef = doc(db, 'admin_users', user.uid);
-    const adminUserData = {
-        username: ADMIN_ID,
-    };
+    const adminUserData = { username: ADMIN_ID };
       
     try {
-        // Explicitly await the setDoc operation to ensure it completes.
-        await setDoc(adminUserRef, adminUserData);
-        
-        setIsAdmin(true);
-        sessionStorage.setItem(SESSION_STORAGE_KEY, 'true');
-        toast({ title: 'Admin login successful', description: 'Welcome, admin!' });
-
-        return true;
+      await setDoc(adminUserRef, adminUserData);
+      
+      setIsAdmin(true);
+      sessionStorage.setItem(SESSION_STORAGE_KEY, 'true');
+      toast({ title: 'Admin login successful', description: 'Welcome, admin!' });
+      setIsVerifying(false); // End verification process
+      return true;
     } catch (error) {
-        // If the setDoc fails, emit a detailed permission error.
-         errorEmitter.emit(
-          'permission-error',
-          new FirestorePermissionError({
-            path: adminUserRef.path,
-            operation: 'create',
-            requestResourceData: adminUserData,
-          })
-        );
-        toast({ title: 'Admin permission error', description: 'Could not set admin privileges in the database. You may not have permission to become an admin.', variant: 'destructive' });
-        return false;
+      errorEmitter.emit(
+        'permission-error',
+        new FirestorePermissionError({
+          path: adminUserRef.path,
+          operation: 'create',
+          requestResourceData: adminUserData,
+        })
+      );
+      toast({ title: 'Admin permission error', description: 'Could not set admin privileges in the database. You may not have permission to become an admin.', variant: 'destructive' });
+      setIsVerifying(false); // End verification process on failure
+      return false;
     }
   }, [toast, user, db, loadingAuth]);
 
@@ -86,7 +83,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   }, [toast, router]);
 
   return (
-    <AdminAuthContext.Provider value={{ isAdmin, loadingAdminAuth, adminLogin, adminLogout }}>
+    <AdminAuthContext.Provider value={{ isAdmin, loadingAdminAuth, isVerifying, adminLogin, adminLogout }}>
       {children}
     </AdminAuthContext.Provider>
   );

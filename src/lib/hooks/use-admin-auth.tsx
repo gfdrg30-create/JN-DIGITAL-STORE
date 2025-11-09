@@ -4,6 +4,7 @@ import { createContext, useContext } from 'react';
 interface AdminAuthContextType {
   isAdmin: boolean;
   loadingAdminAuth: boolean;
+  isVerifying: boolean; // Add isVerifying to the context
   adminLogin: (id: string, pass: string) => Promise<boolean>;
   adminLogout: () => void;
 }
