@@ -2,10 +2,10 @@
 
 import { useAdminAuth } from '@/lib/hooks/use-admin-auth';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Dna, LayoutDashboard, LogOut, Package, Users } from 'lucide-react';
+import { Dna, LogOut, Package, Users } from 'lucide-react';
 import { Header } from '@/components/header';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -14,11 +14,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { isAdmin, loadingAdminAuth, isVerifying, adminLogout } = useAdminAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   useEffect(() => {
     if (!loadingAdminAuth && !isAdmin && !isVerifying) {
@@ -79,7 +74,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{isClient && children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );
