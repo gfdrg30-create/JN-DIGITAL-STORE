@@ -47,6 +47,42 @@
       "description": "Box of surgical face masks",
       "imageUrl": "https://images.unsplash.com/photo-1608057741197-76c65b2a6181?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZmFjZSUyMG1hc2tzfGVufDB8fHx8MTc2MjYxOTQ0MHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "face masks"
+    },
+    {
+      "id": "omega-3",
+      "description": "Omega 3 fish oil capsules",
+      "imageUrl": "https://images.unsplash.com/photo-1629828328902-658253c55255?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxvcmFuZ2UlMjBwaWxsc3xlbnwwfHx8fDE3NjI2MjI1NTV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "omega-3 capsules"
+    },
+    {
+      "id": "antiseptic-wipes",
+      "description": "Pack of antiseptic wipes",
+      "imageUrl": "https://images.unsplash.com/photo-1616405239999-56a1b8969e4a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhbnRpc2VwdGljJTIwd2lwZXN8ZW58MHx8fHwxNzYyNjIyNjAxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "antiseptic wipes"
+    },
+    {
+      "id": "gauze-pads",
+      "description": "Sterile gauze pads",
+      "imageUrl": "https://images.unsplash.com/photo-1603398938378-e54eab446dde?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxiYW5kYWdlc3xlbnwwfHx8fDE3NjI2MjI2MzN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gauze pads"
+    },
+    {
+      "id": "pain-relief-cream",
+      "description": "Tube of pain relief cream",
+      "imageUrl": "https://images.unsplash.com/photo-1620815793033-05b058a74b6c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjcmVhbSUyMHR1YmV8ZW58MHx8fHwxNzYyNjIyNzMwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cream tube"
+    },
+    {
+      "id": "soap-bar",
+      "description": "Bar of soap",
+      "imageUrl": "https://images.unsplash.com/photo-1604858713280-53b47250c609?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzb2FwJTIwYmFyfGVufDB8fHx8MTc2MjYyMjczMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "soap bar"
+    },
+    {
+      "id": "digital-scale",
+      "description": "Digital weighing scale",
+      "imageUrl": "https://images.unsplash.com/photo-1596526137683-9a75d5059c40?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx3ZWlnaGluZyUyMHNjYWxlfGVufDB8fHx8MTc2MjYyMjczMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "weighing scale"
     }
   ]
 }
