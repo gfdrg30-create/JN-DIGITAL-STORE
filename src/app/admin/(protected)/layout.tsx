@@ -11,7 +11,7 @@ import { usePathname } from 'next/navigation';
 import { SidebarSeparator } from '@/components/ui/sidebar';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { isAdmin, loadingAdminAuth, isVerifying } = useAdminAuth();
+  const { isAdmin, loadingAdminAuth, isVerifying, adminLogout } = useAdminAuth();
   const router = useRouter();
   const pathname = usePathname();
 
