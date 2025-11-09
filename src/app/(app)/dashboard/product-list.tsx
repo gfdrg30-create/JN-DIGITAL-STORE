@@ -7,22 +7,36 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ProductCard } from './product-card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Pill } from 'lucide-react';
+import { Pill, CircuitBoard, FlaskConical, LayoutGrid, HeartPulse, PlusSquare, Thermometer } from 'lucide-react';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const categories: Category[] = [
+    { id: 'all', name: 'All', icon: 'LayoutGrid' },
     { id: 'vitamins-supplements', name: 'Vitamins & Supplements', icon: 'Pill' },
     { id: 'pain-relief', name: 'Pain Relief', icon: 'Pill' },
     { id: 'first-aid', name: 'First Aid', icon: 'PlusSquare' },
     { id: 'cold-flu', name: 'Cold & Flu', icon: 'Thermometer' },
     { id: 'personal-care', name: 'Personal Care', icon: 'HeartPulse' },
+    { id: 'electronic', name: 'Electronic', icon: 'CircuitBoard' },
+    { id: 'chemicals', name: 'Chemicals', icon: 'FlaskConical' },
 ];
 
+const categoryIcons: { [key: string]: React.ElementType } = {
+  Pill,
+  CircuitBoard,
+  FlaskConical,
+  LayoutGrid,
+  HeartPulse,
+  PlusSquare,
+  Thermometer
+};
 
 export default function ProductList() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('all');
   const db = useFirestore();
 
   useEffect(() => {
@@ -46,16 +60,25 @@ export default function ProductList() {
 
     return () => unsubscribe();
   }, [db]);
-  
-  const productsByCategory = (categoryId: string) => {
-      return products.filter(p => p.category === categoryId);
-  }
+
+  const filteredProducts = activeTab === 'all'
+    ? products
+    : products.filter(p => p.category === activeTab);
+    
+  const displayCategories = categories.filter(category => {
+      if (category.id === 'all') return true;
+      return products.some(p => p.category === category.id);
+  });
+
 
   if (loading) {
     return (
       <div className="space-y-8">
-        {categories.map(category => (
-          <Card key={category.id}>
+        <div className="space-y-2">
+            <Skeleton className="h-8 w-1/4" />
+            <Skeleton className="h-10 w-full" />
+        </div>
+        <Card>
              <CardHeader>
                 <Skeleton className="h-8 w-1/4" />
              </CardHeader>
@@ -68,8 +91,7 @@ export default function ProductList() {
                     </div>
                 ))}
              </CardContent>
-          </Card>
-        ))}
+        </Card>
       </div>
     );
   }
@@ -87,23 +109,30 @@ export default function ProductList() {
   }
 
   return (
-    <div className="space-y-8">
-        {categories.map(category => {
-            const categoryProducts = productsByCategory(category.id);
-            if (categoryProducts.length === 0) return null;
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+      <TabsList>
+        {displayCategories.map(category => {
+            const Icon = categoryIcons[category.icon];
             return (
-                <Card key={category.id}>
-                    <CardHeader>
-                        <CardTitle>{category.name}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
-                        {categoryProducts.map(product => (
-                            <ProductCard key={product.id} product={product} />
-                        ))}
-                    </CardContent>
-                </Card>
+                <TabsTrigger key={category.id} value={category.id}>
+                    {Icon && <Icon className="mr-2 h-4 w-4" />}
+                    {category.name}
+                </TabsTrigger>
             )
         })}
-    </div>
+      </TabsList>
+        <Card>
+            <CardHeader>
+                <CardTitle>
+                    {categories.find(c => c.id === activeTab)?.name}
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                {filteredProducts.map(product => (
+                    <ProductCard key={product.id} product={product} />
+                ))}
+            </CardContent>
+        </Card>
+    </Tabs>
   );
 }

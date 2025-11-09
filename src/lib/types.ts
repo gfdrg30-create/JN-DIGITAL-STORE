@@ -21,7 +21,7 @@ export interface Product {
   price: number;
   imageUrl: string;
   imageHint: string;
-  category: string;
+  category: 'vitamins-supplements' | 'pain-relief' | 'first-aid' | 'cold-flu' | 'personal-care' | 'electronic' | 'chemicals';
   stock: number;
 }
 

@@ -33,6 +33,8 @@ const categories = [
     { id: 'first-aid', name: 'First Aid' },
     { id: 'cold-flu', name: 'Cold & Flu' },
     { id: 'personal-care', name: 'Personal Care' },
+    { id: 'electronic', name: 'Electronic' },
+    { id: 'chemicals', name: 'Chemicals' },
 ];
 
 export function ProductDialog({ open, onOpenChange, product }: ProductDialogProps) {
