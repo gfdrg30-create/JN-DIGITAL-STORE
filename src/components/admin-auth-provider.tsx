@@ -18,7 +18,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [loadingAdminAuth, setLoadingAdminAuth] = useState(true);
   const { toast } = useToast();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, loadingAuth } = useAuth();
   const db = useFirestore();
 
   useEffect(() => {
@@ -39,10 +39,11 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         return false;
     }
     
-    if (!user || !db) {
+    // Wait until main auth is done loading and we have a user and db instance
+    if (loadingAuth || !user || !db) {
         toast({
           title: 'Authentication Error',
-          description: 'You must be signed in with a Google account before you can log in as an admin.',
+          description: 'User data is not yet available. Please try again in a moment.',
           variant: 'destructive',
         });
         return false;
@@ -51,10 +52,10 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     const adminUserRef = doc(db, 'admin_users', user.uid);
     const adminUserData = {
         username: ADMIN_ID,
-        uid: user.uid
     };
       
     try {
+        // Explicitly await the setDoc operation to ensure it completes.
         await setDoc(adminUserRef, adminUserData);
         
         setIsAdmin(true);
@@ -63,6 +64,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
         return true;
     } catch (error) {
+        // If the setDoc fails, emit a detailed permission error.
          errorEmitter.emit(
           'permission-error',
           new FirestorePermissionError({
@@ -74,7 +76,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         toast({ title: 'Admin permission error', description: 'Could not set admin privileges in the database. You may not have permission to become an admin.', variant: 'destructive' });
         return false;
     }
-  }, [toast, user, db]);
+  }, [toast, user, db, loadingAuth]);
 
   const adminLogout = useCallback(() => {
     setIsAdmin(false);
