@@ -40,11 +40,10 @@ export function getSdks(firebaseApp: FirebaseApp) {
   };
 }
 
-const { app, auth, db } = getSdks(initializeApp(firebaseConfig));
 const googleProvider = new GoogleAuthProvider();
 
+export { googleProvider };
 
-export { app, auth, db, googleProvider };
 export * from './provider';
 export * from './client-provider';
 export * from './firestore/use-collection';
