@@ -24,7 +24,7 @@ export function UsersTable() {
 
   useEffect(() => {
     if (!db) return;
-    const q = query(collection(db, 'users'), orderBy('name', 'desc'));
+    const q = query(collection(db, 'users'), orderBy('lastSeen', 'desc'));
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const usersData: User[] = [];
       querySnapshot.forEach((doc) => {
@@ -83,21 +83,24 @@ export function UsersTable() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {users.map((user) => (
-          <TableRow key={user.id}>
-            <TableCell>
-              <div className="flex items-center gap-3">
-                <Avatar>
-                  <AvatarImage src={user.photoURL || undefined} />
-                  <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-                </Avatar>
-                <span className="font-medium">{user.name || 'N/A'}</span>
-              </div>
-            </TableCell>
-            <TableCell>{user.email}</TableCell>
-            <TableCell>{user.lastSeen ? new Date(user.lastSeen.seconds * 1000).toLocaleString() : 'N/A'}</TableCell>
-          </TableRow>
-        ))}
+        {users.map((user: any) => {
+          const displayName = user.name || user.displayName;
+          return (
+            <TableRow key={user.id}>
+              <TableCell>
+                <div className="flex items-center gap-3">
+                  <Avatar>
+                    <AvatarImage src={user.photoURL || undefined} />
+                    <AvatarFallback>{getInitials(displayName)}</AvatarFallback>
+                  </Avatar>
+                  <span className="font-medium">{displayName || 'N/A'}</span>
+                </div>
+              </TableCell>
+              <TableCell>{user.email}</TableCell>
+              <TableCell>{user.lastSeen ? new Date(user.lastSeen.seconds * 1000).toLocaleString() : 'N/A'}</TableCell>
+            </TableRow>
+          )
+        })}
       </TableBody>
     </Table>
   );
