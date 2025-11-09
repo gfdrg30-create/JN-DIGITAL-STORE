@@ -4,6 +4,8 @@ import { ReactNode, useEffect, useState, useCallback } from 'react';
 import { AdminAuthContext } from '@/lib/hooks/use-admin-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { useAuth, useFirestore } from '@/firebase';
+import { doc, setDoc } from 'firebase/firestore';
 
 const ADMIN_ID = 'jnmedical';
 const ADMIN_PASS = '123';
@@ -14,6 +16,8 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [loadingAdminAuth, setLoadingAdminAuth] = useState(true);
   const { toast } = useToast();
   const router = useRouter();
+  const { user } = useAuth();
+  const db = useFirestore();
 
   useEffect(() => {
     const storedAuth = sessionStorage.getItem(SESSION_STORAGE_KEY);
@@ -28,11 +32,23 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       setIsAdmin(true);
       sessionStorage.setItem(SESSION_STORAGE_KEY, 'true');
       toast({ title: 'Admin login successful', description: 'Welcome, admin!' });
+
+      if (user && db) {
+        try {
+          await setDoc(doc(db, 'admin_users', user.uid), {
+            username: ADMIN_ID,
+            uid: user.uid,
+          });
+        } catch (error) {
+          console.error("Failed to create admin user record in Firestore:", error);
+        }
+      }
+
       return true;
     }
     toast({ title: 'Admin login failed', description: 'Invalid credentials.', variant: 'destructive' });
     return false;
-  }, [toast]);
+  }, [toast, user, db]);
 
   const adminLogout = useCallback(() => {
     setIsAdmin(false);

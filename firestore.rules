@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview Firestore Security Rules for JN Medical Store.
  *
@@ -66,7 +67,7 @@ service cloud.firestore {
      * @returns {boolean} True if the user is an administrator, false otherwise.
      */
     function isAdmin() {
-      return exists(/databases/$(database)/documents/admin_users/$(request.auth.uid));
+      return isSignedIn() && exists(/databases/$(database)/documents/admin_users/$(request.auth.uid));
     }
 
     /**
@@ -90,8 +91,8 @@ service cloud.firestore {
      */
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
-      allow list: if isAdmin(); // Prevents listing all users.
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && request.resource.data.uid == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
     }
@@ -214,11 +215,8 @@ service cloud.firestore {
      * @principle Determines admin privileges based on document existence.
      */
     match /admin_users/{adminUserId} {
-      allow get: if isAdmin();
+      allow get, read, write: if isSignedIn() && request.auth.uid == adminUserId;
       allow list: if false;
-      allow create: if isSignedIn() && request.auth.uid == adminUserId;
-      allow update: if isSignedIn() && request.auth.uid == adminUserId && resource != null;
-      allow delete: if isSignedIn() && request.auth.uid == adminUserId && resource != null;
     }
   }
 }
