@@ -6,6 +6,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useAuth, useFirestore } from '@/firebase';
 import { doc, setDoc } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const ADMIN_ID = 'jnmedical';
 const ADMIN_PASS = '123';
@@ -29,20 +31,35 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
   const adminLogin = useCallback(async (id: string, pass: string): Promise<boolean> => {
     if (id === ADMIN_ID && pass === ADMIN_PASS) {
+      if (!user || !db) {
+        toast({
+          title: 'Authentication Error',
+          description: 'You must be signed in with a Google account before you can log in as an admin.',
+          variant: 'destructive',
+        });
+        return false;
+      }
+
       setIsAdmin(true);
       sessionStorage.setItem(SESSION_STORAGE_KEY, 'true');
       toast({ title: 'Admin login successful', description: 'Welcome, admin!' });
 
-      if (user && db) {
-        try {
-          await setDoc(doc(db, 'admin_users', user.uid), {
-            username: ADMIN_ID,
-            uid: user.uid,
-          });
-        } catch (error) {
-          console.error("Failed to create admin user record in Firestore:", error);
-        }
-      }
+      const adminUserRef = doc(db, 'admin_users', user.uid);
+      const adminUserData = {
+        username: ADMIN_ID,
+        uid: user.uid,
+      };
+
+      setDoc(adminUserRef, adminUserData).catch(error => {
+        errorEmitter.emit(
+          'permission-error',
+          new FirestorePermissionError({
+            path: adminUserRef.path,
+            operation: 'create',
+            requestResourceData: adminUserData,
+          })
+        );
+      });
 
       return true;
     }

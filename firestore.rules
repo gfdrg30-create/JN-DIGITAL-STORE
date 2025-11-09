@@ -215,7 +215,8 @@ service cloud.firestore {
      * @principle Determines admin privileges based on document existence.
      */
     match /admin_users/{adminUserId} {
-      allow get, read, write: if isSignedIn() && request.auth.uid == adminUserId;
+      allow get: if isOwner(adminUserId);
+      allow write: if isOwner(adminUserId);
       allow list: if false;
     }
   }
