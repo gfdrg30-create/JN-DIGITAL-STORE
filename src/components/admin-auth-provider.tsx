@@ -39,27 +39,18 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       return false;
     }
     
-    if (loadingAuth || !user || !db) {
-      toast({
-        title: 'Authentication Error',
-        description: 'User data is not yet available. Please sign in with Google first and try again.',
-        variant: 'destructive',
-      });
-      return false;
-    }
+    // The new security rules rely on the UID being hard-coded,
+    // so we no longer need to write to the database here.
+    // We just set the session flag and let the rules do the work.
     
-    // For this approach, we assume a custom claim is set on the backend.
-    // We will just set the local session state.
     setIsAdmin(true);
     sessionStorage.setItem(SESSION_STORAGE_KEY, 'true');
-    toast({ title: 'Admin login successful', description: 'Welcome, admin! Refreshing to apply permissions...' });
+    toast({ title: 'Admin login successful' });
     
-    // Force a reload to get the new token with the custom claim.
     router.refresh();
-
     return true;
 
-  }, [toast, user, db, loadingAuth, router]);
+  }, [toast, router]);
 
   const adminLogout = useCallback(() => {
     setIsAdmin(false);
