@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Package, ShoppingCart } from 'lucide-react';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function OrdersPage() {
   const { user } = useAuth();
@@ -43,6 +45,10 @@ export default function OrdersPage() {
       setLoading(false);
     }, (error) => {
       console.error("Error fetching orders: ", error);
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: `users/${user.uid}/orders`,
+        operation: 'list'
+      }));
       setLoading(false);
     });
 
@@ -64,27 +70,34 @@ export default function OrdersPage() {
     }
   }
 
-  return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">My Orders</h1>
-       {loading ? (
-         <div className="space-y-4">
-            {[...Array(3)].map((_, i) => (
-            <Card key={i}>
-                <CardHeader>
-                <Skeleton className="h-6 w-1/2" />
-                <Skeleton className="h-4 w-1/4" />
-                </CardHeader>
-                <CardContent>
-                <Skeleton className="h-4 w-3/4" />
-                </CardContent>
-                <CardFooter>
-                <Skeleton className="h-10 w-24" />
-                </CardFooter>
-            </Card>
-            ))}
-        </div>
-      ) : orders.length === 0 ? (
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-3xl font-bold tracking-tight">My Orders</h1>
+        <div className="space-y-4">
+          {[...Array(3)].map((_, i) => (
+          <Card key={i}>
+              <CardHeader>
+              <Skeleton className="h-6 w-1/2" />
+              <Skeleton className="h-4 w-1/4" />
+              </CardHeader>
+              <CardContent>
+              <Skeleton className="h-4 w-3/4" />
+              </CardContent>
+              <CardFooter>
+              <Skeleton className="h-10 w-24" />
+              </CardFooter>
+          </Card>
+          ))}
+      </div>
+    </div>
+   );
+  }
+
+  if (orders.length === 0) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-3xl font-bold tracking-tight">My Orders</h1>
         <div className="text-center py-16">
             <ShoppingCart className="mx-auto h-12 w-12 text-muted-foreground" />
             <h2 className="mt-4 text-2xl font-semibold">No Orders Yet</h2>
@@ -93,8 +106,14 @@ export default function OrdersPage() {
             <Link href="/dashboard">Start Shopping</Link>
             </Button>
         </div>
-      ) : (
-        orders.map((order) => (
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-3xl font-bold tracking-tight">My Orders</h1>
+        {orders.map((order) => (
             <Card key={order.id}>
             <CardHeader>
                 <div className="flex justify-between items-start">
@@ -120,8 +139,7 @@ export default function OrdersPage() {
                 </Button>
             </CardFooter>
             </Card>
-        ))
-      )}
+        ))}
     </div>
   );
 }

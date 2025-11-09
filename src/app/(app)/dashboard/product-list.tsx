@@ -8,6 +8,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ProductCard } from './product-card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Pill } from 'lucide-react';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const categories: Category[] = [
     { id: 'vitamins-supplements', name: 'Vitamins & Supplements', icon: 'Pill' },
@@ -24,6 +26,7 @@ export default function ProductList() {
   const db = useFirestore();
 
   useEffect(() => {
+    if (!db) return;
     const q = query(collection(db, 'products'), orderBy('name'));
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const productsData: Product[] = [];
@@ -34,6 +37,10 @@ export default function ProductList() {
       setLoading(false);
     }, (error) => {
       console.error("Error fetching products: ", error);
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: 'products',
+        operation: 'list'
+      }));
       setLoading(false);
     });
 

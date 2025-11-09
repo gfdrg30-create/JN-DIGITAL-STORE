@@ -9,6 +9,8 @@ import Image from 'next/image';
 import TrackingSummary from './tracking-summary';
 import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function OrderDetailsPage({ params }: { params: { orderId: string } }) {
   const { user } = useAuth();
@@ -22,17 +24,25 @@ export default function OrderDetailsPage({ params }: { params: { orderId: string
     const getOrder = async () => {
       setLoading(true);
       const docRef = doc(db, 'users', user.uid, 'orders', params.orderId);
-      const docSnap = await getDoc(docRef);
+      try {
+        const docSnap = await getDoc(docRef);
 
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        setOrder({
-          id: docSnap.id,
-          ...data,
-          createdAt: data.createdAt.toDate(),
-        } as any);
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          setOrder({
+            id: docSnap.id,
+            ...data,
+            createdAt: data.createdAt.toDate(),
+          } as any);
+        }
+      } catch (error) {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: docRef.path,
+          operation: 'get'
+        }));
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     getOrder();

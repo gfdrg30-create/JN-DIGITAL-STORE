@@ -8,11 +8,12 @@ import { Separator } from '@/components/ui/separator';
 import { CreditCard, ShoppingCart, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function CartPage() {
   const { cartItems, updateQuantity, removeFromCart, cartTotal, clearCart } = useCart();
@@ -44,17 +45,20 @@ export default function CartPage() {
     if (!db) return;
 
     setIsCheckingOut(true);
+
+    const orderData = {
+      userId: user.uid,
+      items: cartItems,
+      total: cartTotal,
+      status: 'Processing',
+      createdAt: serverTimestamp(),
+      trackingId: `JN${Date.now()}`
+    };
+
+    const collectionRef = collection(db, 'users', user.uid, 'orders');
+
     try {
-      const orderData = {
-        userId: user.uid,
-        items: cartItems,
-        total: cartTotal,
-        status: 'Processing',
-        createdAt: serverTimestamp(),
-        trackingId: `JN${Date.now()}`
-      };
-      
-      const docRef = await addDoc(collection(db, 'users', user.uid, 'orders'), orderData);
+      const docRef = await addDoc(collectionRef, orderData);
       
       toast({
         title: "Order Placed!",
@@ -63,16 +67,14 @@ export default function CartPage() {
       
       clearCart();
       router.push(`/orders/${docRef.id}`);
-
     } catch (error) {
-      console.error("Error placing order: ", error);
-      toast({
-        title: "Checkout Failed",
-        description: "There was a problem placing your order. Please try again.",
-        variant: "destructive"
-      });
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: collectionRef.path,
+        operation: 'create',
+        requestResourceData: orderData,
+      }));
     } finally {
-        setIsCheckingOut(false);
+      setIsCheckingOut(false);
     }
   };
 
