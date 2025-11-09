@@ -1,43 +1,105 @@
+'use client';
 import { doc, getDoc } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
 import { Order } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import TrackingSummary from './tracking-summary';
+import { useEffect, useState } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 
-async function getOrder(orderId: string, userId: string): Promise<Order | null> {
-  const { firestore: db } = initializeFirebase();
-  const docRef = doc(db, 'users', userId, 'orders', orderId);
-  const docSnap = await getDoc(docRef);
+export default function OrderDetailsPage({ params }: { params: { orderId: string } }) {
+  const { user } = useAuth();
+  const db = useFirestore();
+  const [order, setOrder] = useState<Order | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  if (docSnap.exists()) {
-    const data = docSnap.data();
-    // Firestore Timestamps need to be converted for Server Components
-    return {
-      id: docSnap.id,
-      ...data,
-      createdAt: data.createdAt.toDate(),
-    } as any;
+  useEffect(() => {
+    if (!user || !db || !params.orderId) return;
+
+    const getOrder = async () => {
+      setLoading(true);
+      const docRef = doc(db, 'users', user.uid, 'orders', params.orderId);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        setOrder({
+          id: docSnap.id,
+          ...data,
+          createdAt: data.createdAt.toDate(),
+        } as any);
+      }
+      setLoading(false);
+    };
+
+    getOrder();
+  }, [user, db, params.orderId]);
+
+  if (loading) {
+    return (
+        <div className="container mx-auto py-8">
+            <div className="mb-6">
+                <Skeleton className="h-9 w-1/3" />
+                <Skeleton className="h-5 w-1/4 mt-2" />
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2 space-y-6">
+                    <Card>
+                        <CardHeader>
+                            <Skeleton className="h-8 w-1/2" />
+                        </CardHeader>
+                        <CardContent>
+                            <Skeleton className="h-6 w-3/4" />
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                             <Skeleton className="h-8 w-1/2" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="space-y-4">
+                                {[...Array(2)].map((_, i) => (
+                                    <div key={i} className="flex items-start py-4">
+                                        <Skeleton className="h-16 w-16 rounded-md" />
+                                        <div className="ml-4 flex-grow space-y-2">
+                                            <Skeleton className="h-5 w-3/4" />
+                                            <Skeleton className="h-4 w-1/4" />
+                                        </div>
+                                        <Skeleton className="h-5 w-16" />
+                                    </div>
+                                ))}
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+                 <div>
+                    <Card>
+                        <CardHeader>
+                            <Skeleton className="h-8 w-3/4" />
+                            <Skeleton className="h-4 w-full mt-2" />
+                        </CardHeader>
+                        <CardContent>
+                            <Skeleton className="h-24 w-full" />
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </div>
+    );
   }
-  return null;
-}
-
-export default async function OrderDetailsPage({ params }: { params: { orderId: string, userId: string } }) {
-  // This is a placeholder for getting the current user's ID on the server.
-  // In a real app, you would get this from the session.
-  const order = await getOrder(params.orderId, params.userId);
 
   if (!order) {
-    return <div>Order not found.</div>;
+    return <div className="container mx-auto py-8 text-center">Order not found.</div>;
   }
 
   return (
     <div className="container mx-auto py-8">
       <div className="mb-6">
         <h1 className="text-3xl font-bold">Order Details</h1>
-        <p className="text-muted-foreground">Order #{order.id}</p>
+        <p className="text-muted-foreground">Order #{order.id.substring(0,7)}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -49,7 +111,7 @@ export default async function OrderDetailsPage({ params }: { params: { orderId: 
             <CardContent>
               <div className="flex justify-between items-center mb-4">
                 <div>
-                  <p><strong>Order Date:</strong> {order.createdAt.toLocaleDateString()}</p>
+                  <p><strong>Order Date:</strong> {new Date(order.createdAt as any).toLocaleDateString()}</p>
                   <p><strong>Total:</strong> ${order.total.toFixed(2)}</p>
                 </div>
                 <Badge variant={order.status === 'Delivered' ? 'default' : 'secondary'}>{order.status}</Badge>
