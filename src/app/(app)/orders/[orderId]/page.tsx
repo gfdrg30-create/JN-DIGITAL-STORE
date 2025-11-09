@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { Home, MapPin, Phone } from 'lucide-react';
 
 export default function OrderDetailsPage({ params }: { params: { orderId: string } }) {
   const { user } = useAuth();
@@ -123,6 +124,7 @@ export default function OrderDetailsPage({ params }: { params: { orderId: string
                 <div>
                   <p><strong>Order Date:</strong> {new Date(order.createdAt as any).toLocaleDateString()}</p>
                   <p><strong>Total:</strong> ${order.total.toFixed(2)}</p>
+                   <p><strong>Payment:</strong> {order.paymentMethod}</p>
                 </div>
                 <Badge variant={order.status === 'Delivered' ? 'default' : 'secondary'}>{order.status}</Badge>
               </div>
@@ -151,7 +153,41 @@ export default function OrderDetailsPage({ params }: { params: { orderId: string
           </Card>
         </div>
 
-        <div>
+        <div className="space-y-6">
+           <Card>
+            <CardHeader>
+              <CardTitle>Shipping Details</CardTitle>
+              <CardDescription>Address for the delivery.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex items-start">
+                  <User className="h-5 w-5 mt-0.5 text-muted-foreground"/>
+                  <div className="ml-3">
+                      <p className="font-medium">{order.shippingDetails.name}</p>
+                  </div>
+              </div>
+              <div className="flex items-start">
+                  <Phone className="h-5 w-5 mt-0.5 text-muted-foreground"/>
+                  <div className="ml-3">
+                      <p>{order.shippingDetails.phone}</p>
+                      {order.shippingDetails.altPhone && <p className="text-sm text-muted-foreground">{order.shippingDetails.altPhone}</p>}
+                  </div>
+              </div>
+              <div className="flex items-start">
+                  <Home className="h-5 w-5 mt-0.5 text-muted-foreground"/>
+                   <div className="ml-3">
+                      <p>{order.shippingDetails.address}</p>
+                   </div>
+              </div>
+              <div className="flex items-start">
+                  <MapPin className="h-5 w-5 mt-0.5 text-muted-foreground"/>
+                  <div className="ml-3">
+                      <p className="text-sm text-muted-foreground">Nearby: {order.shippingDetails.landmark}</p>
+                  </div>
+              </div>
+            </CardContent>
+          </Card>
+          
           <Card>
             <CardHeader>
               <CardTitle>Tracking Information</CardTitle>

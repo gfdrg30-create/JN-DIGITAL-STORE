@@ -2,83 +2,15 @@
 import Image from 'next/image';
 import { useCart } from '@/lib/hooks/use-cart';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { ShoppingCart, Trash2, Truck } from 'lucide-react';
+import { ShoppingCart, Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import { useToast } from '@/hooks/use-toast';
-import { useAuth, useFirestore } from '@/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
-import { Order } from '@/lib/types';
+import DeliveryDialog from './delivery-dialog';
 
 export default function CartPage() {
-  const { cartItems, updateQuantity, removeFromCart, cartTotal, clearCart } = useCart();
-  const { user } = useAuth();
-  const { toast } = useToast();
-  const router = useRouter();
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
-  const db = useFirestore();
-
-  const handleCheckout = async () => {
-    if (!user) {
-      toast({
-        title: "Authentication Error",
-        description: "You must be logged in to place an order.",
-        variant: "destructive"
-      });
-      return;
-    }
-    
-    if (cartItems.length === 0) {
-      toast({
-        title: "Empty Cart",
-        description: "Your cart is empty.",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    if (!db) return;
-
-    setIsCheckingOut(true);
-
-    const orderData: Omit<Order, 'id'> = {
-      userId: user.uid,
-      items: cartItems,
-      total: cartTotal,
-      status: 'Processing',
-      createdAt: serverTimestamp() as any, // Cast to any to satisfy type while using server value
-      trackingId: `JN${Date.now()}`,
-      paymentMethod: 'Cash on Delivery',
-    };
-
-    const collectionRef = collection(db, 'users', user.uid, 'orders');
-
-    try {
-      const docRef = await addDoc(collectionRef, orderData);
-      
-      toast({
-        title: "Order Placed!",
-        description: "Your order has been successfully placed.",
-      });
-      
-      clearCart();
-      router.push(`/orders/${docRef.id}`);
-    } catch (error) {
-      errorEmitter.emit('permission-error', new FirestorePermissionError({
-        path: collectionRef.path,
-        operation: 'create',
-        requestResourceData: orderData,
-      }));
-    } finally {
-      setIsCheckingOut(false);
-    }
-  };
+  const { cartItems, updateQuantity, removeFromCart, cartTotal } = useCart();
 
   return (
     <div className="container mx-auto py-8">
@@ -151,12 +83,7 @@ export default function CartPage() {
                   <span>${cartTotal.toFixed(2)}</span>
                 </div>
               </CardContent>
-              <CardFooter>
-                <Button className="w-full" onClick={handleCheckout} disabled={isCheckingOut}>
-                  <Truck className="mr-2 h-4 w-4" />
-                  {isCheckingOut ? 'Placing Order...' : 'Place Order (Cash on Delivery)'}
-                </Button>
-              </CardFooter>
+              <DeliveryDialog />
             </Card>
           </div>
         </div>

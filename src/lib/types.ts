@@ -29,6 +29,14 @@ export interface CartItem extends Product {
   quantity: number;
 }
 
+export interface ShippingDetails {
+  name: string;
+  phone: string;
+  address: string;
+  landmark: string;
+  altPhone?: string;
+}
+
 export interface Order {
   id: string;
   userId: string;
@@ -37,6 +45,6 @@ export interface Order {
   status: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
   createdAt: Timestamp;
   trackingId?: string;
-  shippingAddress?: string;
+  shippingDetails: ShippingDetails;
   paymentMethod?: 'Cash on Delivery';
 }
