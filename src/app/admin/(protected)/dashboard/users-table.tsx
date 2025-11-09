@@ -27,7 +27,7 @@ export function UsersTable() {
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const usersData: User[] = [];
       querySnapshot.forEach((doc) => {
-        usersData.push({ ...doc.data() } as User);
+        usersData.push({ id: doc.id, ...doc.data() } as User);
       });
       setUsers(usersData);
       setLoading(false);
