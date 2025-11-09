@@ -8,7 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { CreditCard, ShoppingCart, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/lib/hooks/use-auth';
+import { useAuth } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
@@ -41,6 +41,8 @@ export default function CartPage() {
       return;
     }
 
+    if (!db) return;
+
     setIsCheckingOut(true);
     try {
       const orderData = {
@@ -52,7 +54,7 @@ export default function CartPage() {
         trackingId: `JN${Date.now()}`
       };
       
-      const docRef = await addDoc(collection(db, 'orders'), orderData);
+      const docRef = await addDoc(collection(db, 'users', user.uid, 'orders'), orderData);
       
       toast({
         title: "Order Placed!",

@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { collection, query, where, onSnapshot, orderBy } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
-import { useAuth } from '@/lib/hooks/use-auth';
+import { useFirestore, useAuth } from '@/firebase';
 import type { Order } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -19,11 +18,10 @@ export default function OrdersPage() {
   const db = useFirestore();
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || !db) return;
 
     const q = query(
-      collection(db, 'orders'),
-      where('userId', '==', user.uid),
+      collection(db, 'users', user.uid, 'orders'),
       orderBy('createdAt', 'desc')
     );
 
@@ -102,7 +100,7 @@ export default function OrdersPage() {
               <div>
                 <CardTitle className="text-lg">Order #{order.id.substring(0, 7)}</CardTitle>
                 <CardDescription>
-                  Placed on {order.createdAt?.toDate().toLocaleDateString()}
+                  {order.createdAt?.toDate().toLocaleDateString()}
                 </CardDescription>
               </div>
               <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>

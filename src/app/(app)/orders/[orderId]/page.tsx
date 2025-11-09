@@ -7,9 +7,9 @@ import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import TrackingSummary from './tracking-summary';
 
-async function getOrder(orderId: string): Promise<Order | null> {
+async function getOrder(orderId: string, userId: string): Promise<Order | null> {
   const { firestore: db } = initializeFirebase();
-  const docRef = doc(db, 'orders', orderId);
+  const docRef = doc(db, 'users', userId, 'orders', orderId);
   const docSnap = await getDoc(docRef);
 
   if (docSnap.exists()) {
@@ -24,8 +24,10 @@ async function getOrder(orderId: string): Promise<Order | null> {
   return null;
 }
 
-export default async function OrderDetailsPage({ params }: { params: { orderId: string } }) {
-  const order = await getOrder(params.orderId);
+export default async function OrderDetailsPage({ params }: { params: { orderId: string, userId: string } }) {
+  // This is a placeholder for getting the current user's ID on the server.
+  // In a real app, you would get this from the session.
+  const order = await getOrder(params.orderId, params.userId);
 
   if (!order) {
     return <div>Order not found.</div>;

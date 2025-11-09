@@ -3,7 +3,7 @@
 import { ReactNode, useEffect, useState, useCallback } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut as firebaseSignOut, User as FirebaseUser } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp, getDoc } from 'firebase/firestore';
-import { auth, db, googleProvider } from '@/firebase';
+import { useAuth as useFirebaseAuth, useFirestore, googleProvider } from '@/firebase';
 import { AuthContext } from '@/lib/hooks/use-auth';
 import type { User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
@@ -13,17 +13,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [userData, setUserData] = useState<User | null>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
   const { toast } = useToast();
+  const auth = useFirebaseAuth();
+  const db = useFirestore();
 
   useEffect(() => {
+    if (!auth) return;
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
         setUser(firebaseUser);
-        const userRef = doc(db, 'users', firebaseUser.uid);
-        const userSnap = await getDoc(userRef);
-        if (userSnap.exists()) {
-          setUserData(userSnap.data() as User);
-        } else {
-          // This case is for first time sign-in, handled in signInWithGoogle
+        if (db) {
+            const userRef = doc(db, 'users', firebaseUser.uid);
+            const userSnap = await getDoc(userRef);
+            if (userSnap.exists()) {
+                setUserData(userSnap.data() as User);
+            } else {
+                // This case is for first time sign-in, handled in signInWithGoogle
+            }
         }
       } else {
         setUser(null);
@@ -33,9 +38,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [auth, db]);
 
   const signInWithGoogle = useCallback(async () => {
+    if (!auth || !db) return;
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const signedInUser = result.user;
@@ -68,9 +74,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         variant: 'destructive',
       });
     }
-  }, [toast]);
+  }, [auth, db, toast]);
 
   const signOut = useCallback(async () => {
+    if (!auth) return;
     try {
       await firebaseSignOut(auth);
       toast({
@@ -85,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         variant: 'destructive',
       });
     }
-  }, [toast]);
+  }, [auth, toast]);
 
   return (
     <AuthContext.Provider value={{ user, userData, loadingAuth, signInWithGoogle, signOut }}>
