@@ -22,9 +22,13 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const db = useFirestore();
 
   useEffect(() => {
-    const storedAuth = sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (storedAuth === 'true') {
-      setIsAdmin(true);
+    try {
+      const storedAuth = sessionStorage.getItem(SESSION_STORAGE_KEY);
+      if (storedAuth === 'true') {
+        setIsAdmin(true);
+      }
+    } catch (e) {
+      // sessionStorage is not available
     }
     setLoadingAdminAuth(false);
   }, []);
@@ -47,10 +51,10 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       const adminUserRef = doc(db, 'admin_users', user.uid);
       const adminUserData = {
         username: ADMIN_ID,
+        uid: user.uid
       };
-
-      // No need to catch here as the global error handler will do it.
-      await setDoc(adminUserRef, adminUserData).catch(error => {
+      
+      setDoc(adminUserRef, adminUserData).catch(error => {
          errorEmitter.emit(
           'permission-error',
           new FirestorePermissionError({

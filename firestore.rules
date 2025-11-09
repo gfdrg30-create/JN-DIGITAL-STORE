@@ -1,210 +1,48 @@
 
-/**
- * @fileoverview Firestore Security Rules for JN Medical Store.
- *
- * Core Philosophy:
- * This ruleset enforces a user-ownership model for user profiles and orders,
- * while allowing public read access to product catalogs and categories.
- * Administrative privileges are granted based on the existence of a user
- * ID in the `/admin_users` collection.
- *
- * Data Structure:
- * - /users/{userId}: User profiles, accessible only by the user or an admin.
- * - /categories/{categoryId}: Product categories, publicly readable, admin-writeable.
- * - /products/{productId}: Product information, publicly readable, admin-writeable.
- * - /users/{userId}/orders/{orderId}: Orders placed by a user, accessible only by the user.
- * - /users/{userId}/orders/{orderId}/orderItems/{orderItemId}: Items within an order.
- * - /admin_users/{adminUserId}: Admin user credentials; existence grants admin privileges.
- *
- * Key Security Decisions:
- * - Users can only access their own profiles and orders.
- * - Product and category data is publicly readable.
- * - Administrative privileges are determined by presence in the `/admin_users` collection.
- * - Data validation is relaxed to allow for rapid prototyping, focusing on
- *   ownership and relational integrity.
- *
- * Denormalization for Authorization:
- * - The `orders` subcollection under `/users/{userId}` duplicates the `userId` within each
- *   order document. This eliminates the need for server-side `get()` calls
- *   in security rules to verify ownership.
- *
- * Structural Segregation:
- * - Public data (products, categories) is stored in top-level collections,
- *   while private user data (profiles, orders) is nested under `/users/{userId}`.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Checks if the request is made by an authenticated user.
-     * @returns {boolean} True if the user is signed in, false otherwise.
-     */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /**
-     * @description Checks if the request is made by the owner of the resource.
-     * @param {string} userId - The user ID to compare against the request's authentication UID.
-     * @returns {boolean} True if the user ID matches the request's authentication UID, false otherwise.
-     */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /**
-     * @description Checks if the request is made by an existing owner of the resource.
-     * @param {string} userId - The user ID to compare against the request's authentication UID.
-     * @returns {boolean} True if the user ID matches the request's authentication UID, and the resource exists.
-     */
-    function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-    }
-
-    /**
-     * @description Checks if the request is made by an administrator.
-     * @returns {boolean} True if the user is an administrator, false otherwise.
-     */
     function isAdmin() {
       return isSignedIn() && exists(/databases/$(database)/documents/admin_users/$(request.auth.uid));
     }
 
-    /**
-     * @description Rule for documents in the `/users/{userId}` collection.
-     * @path /users/{userId}
-     * @allow (get) User 'user123' can read their own profile.
-     *   Request: auth.uid = 'user123'
-     * @allow (create) User 'user123' can create their own profile.
-     *   Request: auth.uid = 'user123', request.resource.data.id = 'user123'
-     * @allow (update) User 'user123' can update their own profile.
-     *   Request: auth.uid = 'user123'
-     * @allow (delete) User 'user123' can delete their own profile.
-     *   Request: auth.uid = 'user123'
-     * @deny (get) User 'user456' cannot read user 'user123's profile.
-     *   Request: auth.uid = 'user456'
-     * @deny (create) User 'user456' cannot create a profile for user 'user123'.
-     *   Request: auth.uid = 'user456', request.resource.data.id = 'user123'
-     * @principle Enforces document ownership for writes.
-     *   Restricts access to a user's own data tree.
-     *   Validates relational integrity between documents.
-     */
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
       allow list: if isAdmin();
-      allow create: if isOwner(userId) && request.resource.data.uid == userId;
-      allow update: if (isOwner(userId) && request.resource.data.id == resource.data.id) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) || isAdmin();
       allow delete: if isOwner(userId) || isAdmin();
     }
 
-    /**
-     * @description Rule for documents in the `/categories/{categoryId}` collection.
-     * @path /categories/{categoryId}
-     * @allow (get) Any user can read category data.
-     *   Request: auth.uid = null (or any user ID)
-     * @allow (list) Any user can list category data.
-     *   Request: auth.uid = null (or any user ID)
-     * @allow (create) Admin user 'admin123' can create a category.
-     *   Request: auth.uid = 'admin123' (and admin123 exists in /admin_users)
-     * @allow (update) Admin user 'admin123' can update a category.
-     *   Request: auth.uid = 'admin123' (and admin123 exists in /admin_users)
-     * @allow (delete) Admin user 'admin123' can delete a category.
-     *   Request: auth.uid = 'admin123' (and admin123 exists in /admin_users)
-     * @deny (create) Regular user 'user123' cannot create a category.
-     *   Request: auth.uid = 'user123'
-     * @principle Allows public read access with admin-only writes.
-     */
     match /categories/{categoryId} {
-      allow get, list: if true;
-      allow create, update, delete: if isAdmin();
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
-    /**
-     * @description Rule for documents in the `/products/{productId}` collection.
-     * @path /products/{productId}
-     * @allow (get) Any user can read product data.
-     *   Request: auth.uid = null (or any user ID)
-     * @allow (list) Any user can list product data.
-     *   Request: auth.uid = null (or any user ID)
-     * @allow (create) Admin user 'admin123' can create a product.
-     *   Request: auth.uid = 'admin123' (and admin123 exists in /admin_users)
-     * @allow (update) Admin user 'admin123' can update a product.
-     *   Request: auth.uid = 'admin123' (and admin123 exists in /admin_users)
-     * @allow (delete) Admin user 'admin123' can delete a product.
-     *   Request: auth.uid = 'admin123' (and admin123 exists in /admin_users)
-     * @deny (create) Regular user 'user123' cannot create a product.
-     *   Request: auth.uid = 'user123'
-     * @principle Allows public read access with admin-only writes.
-     */
     match /products/{productId} {
-      allow get, list: if true;
-      allow create, update, delete: if isAdmin();
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
-    /**
-     * @description Rule for documents in the `/users/{userId}/orders/{orderId}` collection.
-     * @path /users/{userId}/orders/{orderId}
-     * @allow (get) User 'user123' can read their own order.
-     *   Request: auth.uid = 'user123'
-     * @allow (list) User 'user123' can list their own orders.
-     *   Request: auth.uid = 'user123'
-     * @allow (create) User 'user123' can create an order for themselves.
-     *   Request: auth.uid = 'user123', request.resource.data.userId = 'user123'
-     * @allow (update) User 'user123' can update their own order.
-     *   Request: auth.uid = 'user123'
-     * @allow (delete) User 'user123' can delete their own order.
-     *   Request: auth.uid = 'user123'
-     * @deny (get) User 'user456' cannot read user 'user123's order.
-     *   Request: auth.uid = 'user456'
-     * @deny (create) User 'user456' cannot create an order for user 'user123'.
-     *   Request: auth.uid = 'user456', request.resource.data.userId = 'user123'
-     * @principle Enforces document ownership for writes.
-     *   Restricts access to a user's own data.
-     *   Validates relational integrity by enforcing userId consistency.
-     */
     match /users/{userId}/orders/{orderId} {
       allow read, write: if isOwner(userId) || isAdmin();
     }
 
-    /**
-     * @description Rule for documents in the `/users/{userId}/orders/{orderId}/orderItems/{orderItemId}` collection.
-     * @path /users/{userId}/orders/{orderId}/orderItems/{orderItemId}
-     * @allow (get) User 'user123' can read an item in their own order.
-     *   Request: auth.uid = 'user123'
-     * @allow (list) User 'user123' can list items in their own order.
-     *   Request: auth.uid = 'user123'
-     * @allow (create) User 'user123' can create an order item in their own order.
-     *   Request: auth.uid = 'user123'
-     * @allow (update) User 'user123' can update an item in their own order.
-     *   Request: auth.uid = 'user123'
-     * @allow (delete) User 'user123' can delete an item in their own order.
-     *   Request: auth.uid = 'user123'
-     * @deny (get) User 'user456' cannot read an item in user 'user123's order.
-     *   Request: auth.uid = 'user456'
-     * @principle Enforces document ownership for writes.
-     *   Restricts access to a user's own data tree.
-     */
     match /users/{userId}/orders/{orderId}/orderItems/{orderItemId} {
       allow read, write: if isOwner(userId) || isAdmin();
     }
-
-    /**
-     * @description Rule for documents in the `/admin_users/{adminUserId}` collection.
-     * @path /admin_users/{adminUserId}
-     * @allow (get) Any admin can get its own record.
-     *   Request: auth.uid = 'admin123'
-     * @deny (list) No one can list all admins.
-     * @allow (create) Any admin can create its own record.
-     *   Request: auth.uid = 'admin123'
-     * @allow (update) Any admin can update its own record.
-     *   Request: auth.uid = 'admin123'
-     * @allow (delete) Any admin can delete its own record.
-     *   Request: auth.uid = 'admin123'
-     * @principle Determines admin privileges based on document existence.
-     */
+    
     match /admin_users/{adminUserId} {
-      allow get: if isOwner(adminUserId);
-      allow create: if isOwner(adminUserId);
+      allow read, create: if isOwner(adminUserId);
       allow list, update, delete: if false;
     }
   }

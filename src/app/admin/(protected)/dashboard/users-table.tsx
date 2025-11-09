@@ -23,7 +23,8 @@ export function UsersTable() {
   };
 
   useEffect(() => {
-    const q = query(collection(db, 'users'), orderBy('lastSeen', 'desc'));
+    if (!db) return;
+    const q = query(collection(db, 'users'), orderBy('displayName', 'desc'));
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const usersData: User[] = [];
       querySnapshot.forEach((doc) => {
@@ -37,7 +38,6 @@ export function UsersTable() {
         operation: 'list',
       });
       errorEmitter.emit('permission-error', contextualError);
-      console.error("Error fetching users: ", contextualError); // Keep original console for now, but emitter is key
       setLoading(false);
     });
 
