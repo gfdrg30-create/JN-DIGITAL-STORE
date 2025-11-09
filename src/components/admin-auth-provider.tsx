@@ -34,23 +34,27 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const adminLogin = useCallback(async (id: string, pass: string): Promise<boolean> => {
-    if (id === ADMIN_ID && pass === ADMIN_PASS) {
-      if (!user || !db) {
+    if (id !== ADMIN_ID || pass !== ADMIN_PASS) {
+        toast({ title: 'Admin login failed', description: 'Invalid credentials.', variant: 'destructive' });
+        return false;
+    }
+    
+    if (!user || !db) {
         toast({
           title: 'Authentication Error',
           description: 'You must be signed in with a Google account before you can log in as an admin.',
           variant: 'destructive',
         });
         return false;
-      }
+    }
 
-      const adminUserRef = doc(db, 'admin_users', user.uid);
-      const adminUserData = {
+    const adminUserRef = doc(db, 'admin_users', user.uid);
+    const adminUserData = {
         username: ADMIN_ID,
         uid: user.uid
-      };
+    };
       
-      try {
+    try {
         await setDoc(adminUserRef, adminUserData);
         
         setIsAdmin(true);
@@ -58,7 +62,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         toast({ title: 'Admin login successful', description: 'Welcome, admin!' });
 
         return true;
-      } catch (error) {
+    } catch (error) {
          errorEmitter.emit(
           'permission-error',
           new FirestorePermissionError({
@@ -67,12 +71,9 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
             requestResourceData: adminUserData,
           })
         );
-        toast({ title: 'Admin permission error', description: 'Could not set admin privileges in the database.', variant: 'destructive' });
+        toast({ title: 'Admin permission error', description: 'Could not set admin privileges in the database. You may not have permission to become an admin.', variant: 'destructive' });
         return false;
-      }
     }
-    toast({ title: 'Admin login failed', description: 'Invalid credentials.', variant: 'destructive' });
-    return false;
   }, [toast, user, db]);
 
   const adminLogout = useCallback(() => {

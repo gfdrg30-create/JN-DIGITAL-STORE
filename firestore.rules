@@ -43,7 +43,7 @@ service cloud.firestore {
     
     match /admin_users/{adminUserId} {
       allow read, create: if isOwner(adminUserId);
-      allow list, update, delete: if false;
+      allow list, update, delete: if isAdmin();
     }
   }
 }
