@@ -2,7 +2,7 @@ import type { Timestamp } from 'firebase/firestore';
 
 export interface User {
   id: string;
-  name: string | null;
+  displayName: string | null;
   email: string | null;
   photoURL: string | null;
   lastSeen?: Timestamp;

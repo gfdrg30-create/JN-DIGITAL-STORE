@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut as firebaseSignOut, type User as FirebaseUser } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp, getDoc } from 'firebase/firestore';
 import { useAuth as useFirebaseAuth, useFirestore, googleProvider } from '@/firebase';
@@ -24,32 +24,45 @@ export function useAuth() {
   return context;
 }
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [userData, setUserData] = useState<User | null>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
   const { toast } = useToast();
+  
+  // These hooks will now reliably provide the auth and firestore instances
+  // because FirebaseProvider is correctly set up in the root layout.
   const auth = useFirebaseAuth();
   const db = useFirestore();
 
   useEffect(() => {
-    if (!auth) {
-      setLoadingAuth(false);
-      return;
-    }
-
+    // We no longer need to check if auth or db are null, 
+    // as the provider pattern guarantees they are available.
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
         setUser(firebaseUser);
-        if (db) {
-            const userRef = doc(db, 'users', firebaseUser.uid);
-            // Always update lastSeen on auth state change for an existing user
-            setDoc(userRef, { lastSeen: serverTimestamp() }, { merge: true });
+        const userRef = doc(db, 'users', firebaseUser.uid);
+        
+        try {
             const userSnap = await getDoc(userRef);
-
             if (userSnap.exists()) {
+                // Update lastSeen on every auth state change for an existing user
+                await setDoc(userRef, { lastSeen: serverTimestamp() }, { merge: true });
                 setUserData(userSnap.data() as User);
+            } else {
+                 // This case handles user creation if they don't exist in Firestore yet
+                const newUser: User = {
+                    id: firebaseUser.uid,
+                    displayName: firebaseUser.displayName,
+                    email: firebaseUser.email,
+                    photoURL: firebaseUser.photoURL,
+                    lastSeen: serverTimestamp(),
+                };
+                await setDoc(userRef, newUser);
+                setUserData(newUser);
             }
+        } catch (error) {
+            console.error("Error fetching or updating user document:", error);
         }
       } else {
         setUser(null);
@@ -62,31 +75,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [auth, db]);
 
   const signInWithGoogle = async () => {
-    if (!auth || !db) return;
     try {
       const result = await signInWithPopup(auth, googleProvider);
-      const signedInUser = result.user;
-      const userRef = doc(db, 'users', signedInUser.uid);
-      const userSnap = await getDoc(userRef);
-
-      if (!userSnap.exists()) {
-        const newUser: User = {
-          id: signedInUser.uid,
-          displayName: signedInUser.displayName,
-          email: signedInUser.email,
-          photoURL: signedInUser.photoURL,
-          lastSeen: serverTimestamp(),
-        };
-        await setDoc(userRef, newUser);
-        setUserData(newUser);
-      } else {
-         await setDoc(userRef, { lastSeen: serverTimestamp() }, { merge: true });
-         setUserData(userSnap.data() as User);
-      }
-
+      // The onAuthStateChanged listener will handle user creation/update.
       toast({
         title: 'Signed in successfully',
-        description: `Welcome back, ${signedInUser.displayName}!`,
+        description: `Welcome, ${result.user.displayName}!`,
       });
     } catch (error) {
       console.error('Error signing in with Google: ', error);
@@ -99,7 +93,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
-    if (!auth) return;
     try {
       await firebaseSignOut(auth);
       toast({
