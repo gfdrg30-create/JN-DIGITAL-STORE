@@ -27,12 +27,14 @@ export function ProductCard({ product }: ProductCardProps) {
             />
         </div>
       </CardHeader>
-      <CardContent className="flex-grow p-4 flex flex-col">
-        <CardTitle className="text-lg leading-tight flex-grow">{product.name}</CardTitle>
-        <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{product.description}</p>
+      <CardContent className="flex-grow p-4 flex flex-col justify-between">
+        <div>
+            <CardTitle className="text-lg leading-tight mb-2">{product.name}</CardTitle>
+            <p className="text-sm text-muted-foreground line-clamp-2">{product.description}</p>
+        </div>
       </CardContent>
       <CardFooter className="flex items-center justify-between p-4 pt-0">
-        <p className="text-xl font-bold text-primary">${product.price.toFixed(2)}</p>
+        <p className="text-xl font-bold text-primary">₹{product.price.toFixed(2)}</p>
         <Button onClick={() => addToCart(product)} size="sm">
           <ShoppingCart className="mr-2 h-4 w-4" />
           Add

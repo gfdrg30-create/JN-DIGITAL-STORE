@@ -16,7 +16,7 @@ export interface Category {
 
 export interface Product {
   id: string;
-  name: string;
+  name:string;
   description: string;
   price: number;
   imageUrl: string;
@@ -40,6 +40,7 @@ export interface ShippingDetails {
 export interface Order {
   id: string;
   userId: string;
+  userName: string;
   items: CartItem[];
   total: number;
   status: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';

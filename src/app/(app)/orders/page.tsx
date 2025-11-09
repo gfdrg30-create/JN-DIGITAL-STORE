@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { collection, query, onSnapshot, orderBy } from 'firebase/firestore';
+import { collection, query, onSnapshot, orderBy, where } from 'firebase/firestore';
 import { useFirestore, useAuth } from '@/firebase';
 import type { Order } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,7 +26,8 @@ export default function OrdersPage() {
     };
 
     const q = query(
-      collection(db, 'users', user.uid, 'orders'),
+      collection(db, 'orders'),
+      where('userId', '==', user.uid),
       orderBy('createdAt', 'desc')
     );
 
@@ -46,7 +47,7 @@ export default function OrdersPage() {
     }, (error) => {
       console.error("Error fetching orders: ", error);
       errorEmitter.emit('permission-error', new FirestorePermissionError({
-        path: `users/${user.uid}/orders`,
+        path: `orders`,
         operation: 'list'
       }));
       setLoading(false);
@@ -127,7 +128,7 @@ export default function OrdersPage() {
                 </div>
             </CardHeader>
             <CardContent>
-                <p className="font-medium">${order.total.toFixed(2)}</p>
+                <p className="font-medium">₹{order.total.toFixed(2)}</p>
                 <p className="text-sm text-muted-foreground">{order.items.length} item(s)</p>
             </CardContent>
             <CardFooter>

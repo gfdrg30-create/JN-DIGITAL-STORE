@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
-import { Home, MapPin, Phone } from 'lucide-react';
+import { Home, MapPin, Phone, User } from 'lucide-react';
 
 export default function OrderDetailsPage({ params }: { params: { orderId: string } }) {
   const { user } = useAuth();
@@ -24,12 +24,15 @@ export default function OrderDetailsPage({ params }: { params: { orderId: string
 
     const getOrder = async () => {
       setLoading(true);
-      const docRef = doc(db, 'users', user.uid, 'orders', params.orderId);
+      const docRef = doc(db, 'orders', params.orderId);
       try {
         const docSnap = await getDoc(docRef);
 
         if (docSnap.exists()) {
           const data = docSnap.data();
+          if (data.userId !== user.uid) {
+             throw new Error("Permission denied");
+          }
           setOrder({
             id: docSnap.id,
             ...data,
@@ -103,7 +106,7 @@ export default function OrderDetailsPage({ params }: { params: { orderId: string
   }
 
   if (!order) {
-    return <div className="container mx-auto py-8 text-center">Order not found.</div>;
+    return <div className="container mx-auto py-8 text-center">Order not found or you do not have permission to view it.</div>;
   }
 
   return (
@@ -123,7 +126,7 @@ export default function OrderDetailsPage({ params }: { params: { orderId: string
               <div className="flex justify-between items-center mb-4">
                 <div>
                   <p><strong>Order Date:</strong> {new Date(order.createdAt as any).toLocaleDateString()}</p>
-                  <p><strong>Total:</strong> ${order.total.toFixed(2)}</p>
+                  <p><strong>Total:</strong> ₹{order.total.toFixed(2)}</p>
                    <p><strong>Payment:</strong> {order.paymentMethod}</p>
                 </div>
                 <Badge variant={order.status === 'Delivered' ? 'default' : 'secondary'}>{order.status}</Badge>
@@ -144,7 +147,7 @@ export default function OrderDetailsPage({ params }: { params: { orderId: string
                       <p className="font-semibold">{item.name}</p>
                       <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
                     </div>
-                    <p className="font-medium">${(item.price * item.quantity).toFixed(2)}</p>
+                    <p className="font-medium">₹{(item.price * item.quantity).toFixed(2)}</p>
                   </div>
                   {index < order.items.length - 1 && <Separator />}
                 </div>

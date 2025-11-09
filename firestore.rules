@@ -34,14 +34,14 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    match /users/{userId}/orders/{orderId} {
-      allow read, write: if isOwner(userId) || isAdmin();
+    match /orders/{orderId} {
+      allow get: if isOwner(resource.data.userId) || isAdmin();
+      allow list: if isSignedIn(); // Allow signed-in users to query, but use where clauses in app
+      allow create: if isSignedIn();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
 
-    match /users/{userId}/orders/{orderId}/orderItems/{orderItemId} {
-      allow read, write: if isOwner(userId) || isAdmin();
-    }
-    
     // This collection is no longer used for isAdmin checks.
     // Rule is kept to allow the admin (you) to manage it if needed in the future.
     match /admin_users/{adminUserId} {

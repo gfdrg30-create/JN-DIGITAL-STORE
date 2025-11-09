@@ -5,27 +5,27 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Dna, LogOut, Package, Users, Home } from 'lucide-react';
+import { Dna, LogOut, Package, Users, Home, ShoppingCart } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { isAdmin, loadingAdminAuth, isVerifying, adminLogout } = useAdminAuth();
+  const { isAdmin, loadingAdminAuth, adminLogout } = useAdminAuth();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!loadingAdminAuth && !isAdmin && !isVerifying) {
+    if (!loadingAdminAuth && !isAdmin) {
       router.replace('/admin/login');
     }
-  }, [isAdmin, loadingAdminAuth, isVerifying, router]);
+  }, [isAdmin, loadingAdminAuth, router]);
 
-  if (loadingAdminAuth || isVerifying || !isAdmin) {
+  if (loadingAdminAuth || !isAdmin) {
     return (
       <div className="flex h-screen items-center justify-center">
         <div className="flex flex-col items-center gap-2">
             <Dna className="h-12 w-12 animate-spin text-primary" />
-            <p className="text-muted-foreground">{isVerifying ? "Verifying admin permissions..." : "Loading..."}</p>
+            <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
     );
@@ -34,6 +34,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const navItems = [
     { href: '/admin/dashboard', icon: Users, label: 'Users' },
     { href: '/admin/dashboard/products', icon: Package, label: 'Products' },
+    { href: '/admin/dashboard/orders', icon: ShoppingCart, label: 'Orders' },
   ];
 
   return (

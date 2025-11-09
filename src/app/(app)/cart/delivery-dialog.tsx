@@ -95,6 +95,7 @@ export default function DeliveryDialog() {
 
     const orderData: Omit<Order, 'id'> = {
       userId: user.uid,
+      userName: user.displayName || 'N/A',
       items: cartItems,
       total: cartTotal,
       status: 'Processing',
@@ -104,7 +105,7 @@ export default function DeliveryDialog() {
       shippingDetails: shippingDetails,
     };
 
-    const collectionRef = collection(db, 'users', user.uid, 'orders');
+    const collectionRef = collection(db, 'orders');
 
     try {
       const docRef = await addDoc(collectionRef, orderData);
@@ -134,7 +135,7 @@ export default function DeliveryDialog() {
         <div className="p-6 pt-0">
           <Button className="w-full">
             <Truck className="mr-2 h-4 w-4" />
-            Proceed to Checkout
+            Place Order (Cash on Delivery)
           </Button>
         </div>
       </DialogTrigger>
@@ -214,7 +215,7 @@ export default function DeliveryDialog() {
             />
             <DialogFooter>
               <Button type="submit" disabled={isCheckingOut}>
-                {isCheckingOut ? 'Placing Order...' : 'Place Order (Cash on Delivery)'}
+                {isCheckingOut ? 'Placing Order...' : 'Confirm Order'}
               </Button>
             </DialogFooter>
           </form>
