@@ -64,6 +64,7 @@ export default function DeliveryDialog() {
 
   const handleCheckout = async (values: z.infer<typeof formSchema>) => {
     if (!user) {
+      // This should ideally not happen if the user is on this page, but as a safeguard.
       toast({
         title: 'Authentication Error',
         description: 'You must be logged in to place an order.',
@@ -95,7 +96,7 @@ export default function DeliveryDialog() {
 
     const orderData: Omit<Order, 'id'> = {
       userId: user.uid,
-      userName: user.displayName || 'N/A',
+      userName: user.displayName || values.name,
       items: cartItems,
       total: cartTotal,
       status: 'Processing',
@@ -106,27 +107,25 @@ export default function DeliveryDialog() {
     };
 
     const collectionRef = collection(db, 'orders');
+    
+    addDoc(collectionRef, orderData).then(docRef => {
+        toast({
+            title: 'Order Placed!',
+            description: 'Your order has been successfully placed.',
+        });
 
-    try {
-      const docRef = await addDoc(collectionRef, orderData);
-
-      toast({
-        title: 'Order Placed!',
-        description: 'Your order has been successfully placed.',
-      });
-
-      clearCart();
-      router.push(`/orders/${docRef.id}`);
-      setOpen(false);
-    } catch (error) {
-      errorEmitter.emit('permission-error', new FirestorePermissionError({
-        path: collectionRef.path,
-        operation: 'create',
-        requestResourceData: orderData,
-      }));
-    } finally {
-      setIsCheckingOut(false);
-    }
+        clearCart();
+        router.push(`/orders/${docRef.id}`);
+        setOpen(false);
+    }).catch(error => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+            path: collectionRef.path,
+            operation: 'create',
+            requestResourceData: orderData,
+        }));
+    }).finally(() => {
+        setIsCheckingOut(false);
+    });
   };
   
   return (
