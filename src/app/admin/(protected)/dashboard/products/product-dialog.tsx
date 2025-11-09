@@ -14,10 +14,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useEffect, useState } from 'react';
 import { Product } from '@/lib/types';
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { doc, setDoc, addDoc, collection } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 interface ProductDialogProps {
   open: boolean;
@@ -70,6 +72,7 @@ export function ProductDialog({ open, onOpenChange, product }: ProductDialogProp
       toast({ title: 'Missing fields', description: 'Please fill out all fields.', variant: 'destructive' });
       return;
     }
+    if (!db) return;
     
     setIsSaving(true);
     const selectedImage = PlaceHolderImages.find(p => p.id === image);
@@ -87,17 +90,31 @@ export function ProductDialog({ open, onOpenChange, product }: ProductDialogProp
     try {
       if (product) {
         // Update existing product
-        await setDoc(doc(db, 'products', product.id), productData);
+        const productRef = doc(db, 'products', product.id);
+        setDoc(productRef, productData).catch(error => {
+          errorEmitter.emit('permission-error', new FirestorePermissionError({
+            path: productRef.path,
+            operation: 'update',
+            requestResourceData: productData
+          }));
+        });
         toast({ title: 'Product updated', description: 'The product has been successfully updated.' });
       } else {
         // Add new product
-        await addDoc(collection(db, 'products'), productData);
+        const collectionRef = collection(db, 'products');
+        addDoc(collectionRef, productData).catch(error => {
+          errorEmitter.emit('permission-error', new FirestorePermissionError({
+            path: collectionRef.path,
+            operation: 'create',
+            requestResourceData: productData
+          }));
+        });
         toast({ title: 'Product added', description: 'The new product has been successfully added.' });
       }
       onOpenChange(false);
     } catch (error) {
-      console.error('Error saving product:', error);
-      toast({ title: 'Error', description: 'Failed to save the product.', variant: 'destructive' });
+      // This catch is for synchronous errors, not the async promise rejection.
+      toast({ title: 'Error', description: 'An unexpected error occurred.', variant: 'destructive' });
     } finally {
       setIsSaving(false);
     }

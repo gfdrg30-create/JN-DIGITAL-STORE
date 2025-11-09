@@ -19,8 +19,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 interface ProductsTableProps {
     onEdit: (product: Product) => void;
@@ -33,6 +35,7 @@ export function ProductsTable({ onEdit }: ProductsTableProps) {
   const db = useFirestore();
 
   useEffect(() => {
+    if (!db) return;
     const q = query(collection(db, 'products'), orderBy('name'));
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const productsData: Product[] = [];
@@ -41,19 +44,27 @@ export function ProductsTable({ onEdit }: ProductsTableProps) {
       });
       setProducts(productsData);
       setLoading(false);
+    }, (error) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: 'products',
+        operation: 'list'
+      }));
+      setLoading(false);
     });
 
     return () => unsubscribe();
   }, [db]);
 
-  const handleDelete = async (productId: string) => {
-    try {
-      await deleteDoc(doc(db, 'products', productId));
-      toast({ title: 'Product deleted', description: 'The product has been successfully removed.' });
-    } catch (error) {
-      console.error('Error deleting product:', error);
-      toast({ title: 'Error', description: 'Failed to delete the product.', variant: 'destructive' });
-    }
+  const handleDelete = (productId: string) => {
+    if (!db) return;
+    const productRef = doc(db, 'products', productId);
+    deleteDoc(productRef).catch(error => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: productRef.path,
+        operation: 'delete'
+      }));
+    });
+    toast({ title: 'Product deleted', description: 'The product has been successfully removed.' });
   };
 
   if (loading) {
