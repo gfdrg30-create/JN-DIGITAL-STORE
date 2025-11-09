@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ProfilePage() {
-  const { userData, loadingAuth } = useAuth();
+  const { user, loadingAuth } = useAuth();
   
   const getInitials = (name: string | null | undefined) => {
     if (!name) return 'U';
@@ -13,7 +13,7 @@ export default function ProfilePage() {
   };
 
 
-  if (loadingAuth || !userData) {
+  if (loadingAuth || !user) {
     return (
       <Card className="max-w-2xl mx-auto">
         <CardHeader className="flex flex-col items-center text-center">
@@ -41,25 +41,25 @@ export default function ProfilePage() {
       <Card className="max-w-2xl mx-auto">
         <CardHeader className="items-center text-center">
           <Avatar className="h-24 w-24 text-3xl">
-            <AvatarImage src={userData.photoURL || undefined} alt={userData.displayName || ''} />
-            <AvatarFallback>{getInitials(userData.displayName)}</AvatarFallback>
+            <AvatarImage src={user.photoURL || undefined} alt={user.displayName || ''} />
+            <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
           </Avatar>
-          <CardTitle className="mt-4 text-2xl">{userData.displayName}</CardTitle>
+          <CardTitle className="mt-4 text-2xl">{user.displayName}</CardTitle>
         </CardHeader>
         <CardContent className="p-6">
           <div className="space-y-4">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Email</p>
-              <p className="text-lg">{userData.email}</p>
+              <p className="text-lg">{user.email}</p>
             </div>
              <div>
               <p className="text-sm font-medium text-muted-foreground">User ID</p>
-              <p className="text-lg font-mono text-sm">{userData.uid}</p>
+              <p className="text-lg font-mono text-sm">{user.uid}</p>
             </div>
             <div>
-              <p className="text-sm font-medium text-muted-foreground">Last Seen</p>
+              <p className="text-sm font-medium text-muted-foreground">Last Sign In</p>
               <p className="text-lg">
-                {userData.lastSeen ? new Date(userData.lastSeen.seconds * 1000).toLocaleString() : 'N/A'}
+                {user.metadata.lastSignInTime ? new Date(user.metadata.lastSignInTime).toLocaleString() : 'N/A'}
               </p>
             </div>
           </div>

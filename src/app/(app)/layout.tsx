@@ -2,7 +2,7 @@
 import { useAuth } from '@/lib/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { SidebarProvider, Sidebar, SidebarTrigger, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter } from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Dna, Home, Package, ShoppingCart, User as UserIcon } from 'lucide-react';
 import { Header } from '@/components/header';
@@ -16,11 +16,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { cartCount } = useCart();
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   useEffect(() => {
     if (!loadingAuth && !user) {
@@ -66,7 +61,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   <Link href={item.href}>
                     <item.icon />
                     <span>{item.label}</span>
-                    {item.badge && (
+                    {item.badge != null && item.badge > 0 && (
                       <Badge className="absolute right-2 top-1/2 -translate-y-1/2">
                         {item.badge}
                       </Badge>
@@ -80,7 +75,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </Sidebar>
       <SidebarInset>
         <Header />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{isClient && children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );
