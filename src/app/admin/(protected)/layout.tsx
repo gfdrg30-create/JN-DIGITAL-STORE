@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Dna, LogOut, Package, Users, Home } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { SidebarSeparator } from '@/components/ui/sidebar';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { isAdmin, loadingAdminAuth, isVerifying, adminLogout } = useAdminAuth();
@@ -36,8 +35,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { href: '/admin/dashboard', icon: Users, label: 'Users' },
     { href: '/admin/dashboard/products', icon: Package, label: 'Products' },
   ];
-  
-  const storeLink = { href: '/dashboard', icon: Home, label: 'View Store' };
 
   return (
     <SidebarProvider>
@@ -62,15 +59,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
-             <SidebarSeparator className="my-2" />
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <Link href={storeLink.href} target="_blank">
-                    <storeLink.icon />
-                    <span>{storeLink.label}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
           </SidebarMenu>
           <SidebarFooter>
              <SidebarMenu>
