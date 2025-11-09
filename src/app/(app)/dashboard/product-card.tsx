@@ -27,8 +27,8 @@ export function ProductCard({ product }: ProductCardProps) {
             />
         </div>
       </CardHeader>
-      <CardContent className="flex-grow p-4">
-        <CardTitle className="text-lg leading-tight">{product.name}</CardTitle>
+      <CardContent className="flex-grow p-4 flex flex-col">
+        <CardTitle className="text-lg leading-tight flex-grow">{product.name}</CardTitle>
         <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{product.description}</p>
       </CardContent>
       <CardFooter className="flex items-center justify-between p-4 pt-0">

@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { Order } from '@/lib/types';
 
 export default function CartPage() {
   const { cartItems, updateQuantity, removeFromCart, cartTotal, clearCart } = useCart();
@@ -46,12 +47,12 @@ export default function CartPage() {
 
     setIsCheckingOut(true);
 
-    const orderData = {
+    const orderData: Omit<Order, 'id'> = {
       userId: user.uid,
       items: cartItems,
       total: cartTotal,
       status: 'Processing',
-      createdAt: serverTimestamp(),
+      createdAt: serverTimestamp() as any, // Cast to any to satisfy type while using server value
       trackingId: `JN${Date.now()}`
     };
 
@@ -96,7 +97,7 @@ export default function CartPage() {
           <div className="lg:col-span-2">
             <Card>
               <CardContent className="p-0">
-                <div className="space-y-4">
+                <div className="divide-y divide-border">
                   {cartItems.map((item) => (
                     <div key={item.id} className="flex items-center p-4">
                       <Image
@@ -104,7 +105,7 @@ export default function CartPage() {
                         alt={item.name}
                         width={80}
                         height={80}
-                        className="rounded-md object-cover"
+                        className="rounded-md object-cover border"
                         data-ai-hint={item.imageHint}
                       />
                       <div className="ml-4 flex-grow">
@@ -117,7 +118,7 @@ export default function CartPage() {
                           min="1"
                           value={item.quantity}
                           onChange={(e) => updateQuantity(item.id, parseInt(e.target.value, 10))}
-                          className="w-16 h-8 text-center"
+                          className="w-16 h-9 text-center"
                         />
                         <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.id)}>
                           <Trash2 className="h-4 w-4" />
