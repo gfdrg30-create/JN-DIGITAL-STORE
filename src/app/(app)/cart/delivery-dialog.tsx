@@ -64,14 +64,13 @@ export default function DeliveryDialog() {
 
   const handleCheckout = async (values: z.infer<typeof formSchema>) => {
     // The user object and db instance are guaranteed by the layout and provider setup.
-    // A check for `user` is still good practice before using it.
-    if (!user) {
-      toast({
-        title: 'Authentication Error',
-        description: 'You must be logged in to place an order.',
-        variant: 'destructive',
-      });
-      return;
+    if (!user || !db) {
+        toast({
+            title: 'Error',
+            description: 'Could not connect to the database. Please try again.',
+            variant: 'destructive',
+        });
+        return;
     }
 
     if (cartItems.length === 0) {
