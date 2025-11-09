@@ -63,6 +63,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <SidebarFooter>
              <SidebarMenu>
                 <SidebarMenuItem>
+                    <SidebarMenuButton asChild>
+                      <Link href="/dashboard" target="_blank">
+                        <Home />
+                        <span>Back to Store</span>
+                      </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
                     <SidebarMenuButton onClick={adminLogout}>
                         <LogOut />
                         <span>Logout</span>
