@@ -24,7 +24,7 @@ export function UsersTable() {
 
   useEffect(() => {
     if (!db) return;
-    const q = query(collection(db, 'users'), orderBy('displayName', 'desc'));
+    const q = query(collection(db, 'users'), orderBy('name', 'desc'));
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const usersData: User[] = [];
       querySnapshot.forEach((doc) => {
@@ -89,9 +89,9 @@ export function UsersTable() {
               <div className="flex items-center gap-3">
                 <Avatar>
                   <AvatarImage src={user.photoURL || undefined} />
-                  <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
+                  <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
                 </Avatar>
-                <span className="font-medium">{user.displayName || 'N/A'}</span>
+                <span className="font-medium">{user.name || 'N/A'}</span>
               </div>
             </TableCell>
             <TableCell>{user.email}</TableCell>

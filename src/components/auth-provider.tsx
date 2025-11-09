@@ -51,9 +51,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (!userSnap.exists()) {
         const newUser: User = {
-          uid: signedInUser.uid,
+          id: signedInUser.uid, // Correct field
+          name: signedInUser.displayName, // Correct field
           email: signedInUser.email,
-          displayName: signedInUser.displayName,
           photoURL: signedInUser.photoURL,
           lastSeen: serverTimestamp(),
         };
