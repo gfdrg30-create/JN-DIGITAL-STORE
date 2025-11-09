@@ -47,11 +47,11 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       const adminUserRef = doc(db, 'admin_users', user.uid);
       const adminUserData = {
         username: ADMIN_ID,
-        uid: user.uid,
       };
 
-      setDoc(adminUserRef, adminUserData).catch(error => {
-        errorEmitter.emit(
+      // No need to catch here as the global error handler will do it.
+      await setDoc(adminUserRef, adminUserData).catch(error => {
+         errorEmitter.emit(
           'permission-error',
           new FirestorePermissionError({
             path: adminUserRef.path,
