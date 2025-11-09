@@ -46,7 +46,8 @@ export default function DeliveryDialog() {
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   
   const { cartItems, cartTotal, clearCart } = useCart();
-  const { user } = useAuth();
+  const auth = useAuth(); // We get the whole auth instance
+  const user = auth.currentUser; // and the user from it
   const db = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
@@ -63,16 +64,16 @@ export default function DeliveryDialog() {
   });
 
   const handleCheckout = async (values: z.infer<typeof formSchema>) => {
-    // The user object and db instance are guaranteed by the layout and provider setup.
-    if (!user || !db) {
-        toast({
-            title: 'Error',
-            description: 'Could not connect to the database. Please try again.',
-            variant: 'destructive',
-        });
-        return;
+    // The user and db are now reliably provided by the new hook structure.
+    if (!user) {
+      toast({
+        title: 'Authentication Error',
+        description: 'You must be logged in to place an order.',
+        variant: 'destructive',
+      });
+      return;
     }
-
+    
     if (cartItems.length === 0) {
       toast({
         title: 'Empty Cart',
@@ -98,7 +99,7 @@ export default function DeliveryDialog() {
       items: cartItems,
       total: cartTotal,
       status: 'Processing',
-      createdAt: serverTimestamp() as any, // Cast to any to satisfy type while using server value
+      createdAt: serverTimestamp() as any,
       trackingId: `JN${Date.now()}`,
       paymentMethod: 'Cash on Delivery',
       shippingDetails: shippingDetails,

@@ -1,26 +1,13 @@
 'use client';
 
 import { firebaseConfig } from '@/firebase/config';
-import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { GoogleAuthProvider } from 'firebase/auth';
 
-export function initializeFirebase() {
-  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-  return getSdks(app);
-}
-
-export function getSdks(firebaseApp: FirebaseApp) {
-  return {
-    firebaseApp,
-    auth: getAuth(firebaseApp),
-    firestore: getFirestore(firebaseApp)
-  };
-}
+// This file is now much simpler. It just exports what's needed.
 
 const googleProvider = new GoogleAuthProvider();
 
-export { googleProvider };
+export { googleProvider, firebaseConfig };
 
 export * from './provider';
 export * from './client-provider';
